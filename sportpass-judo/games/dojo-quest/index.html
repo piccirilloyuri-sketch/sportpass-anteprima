@@ -1,0 +1,3578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olimpic Dojo Quest — Cat in Black Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kodokan-blue: #0284c7;
+      --kodokan-deep: #0f172a;
+      --tatami-emerald: #10b981;
+      --champion-gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 45%, #ecfdf5 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    body.embedded-sportpass #view-home {
+      padding-top: calc(46px + env(safe-area-inset-top, 0px));
+    }
+
+    body.embedded-sportpass #view-arena {
+      padding-top: calc(44px + env(safe-area-inset-top, 0px));
+    }
+
+    body.arena-lock-viewport {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    #view-arena.is-parkour-mode {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #view-arena.is-parkour-mode .arena-topbar {
+      flex-shrink: 0;
+      margin-bottom: 8px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    #view-arena.is-parkour-mode #subview-parkour {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 10px 12px;
+    }
+
+    #view-arena.is-parkour-mode .pk-hud-row,
+    #view-arena.is-parkour-mode .pk-progress-wrap,
+    #view-arena.is-parkour-mode .pk-stage-row,
+    #view-arena.is-parkour-mode .pk-touch-controls {
+      flex-shrink: 0;
+    }
+
+    #view-arena.is-parkour-mode .pk-canvas-stage {
+      flex: 1 1 auto;
+      min-height: 130px;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    #view-arena.is-parkour-mode .pk-touch-controls {
+      margin-top: 8px;
+    }
+
+    #view-arena.is-parkour-mode .pk-touch-controls button {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #parkourCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+      border: 3px solid #0f172a;
+      background: #e0f2fe;
+      touch-action: none;
+    }
+
+    @media (max-height: 680px) {
+      body.embedded-sportpass #view-arena.is-parkour-mode {
+        padding-top: calc(40px + env(safe-area-inset-top, 0px));
+      }
+
+      #view-arena.is-parkour-mode .arena-topbar {
+        margin-bottom: 6px;
+        padding: 5px 10px;
+      }
+
+      #view-arena.is-parkour-mode #subview-parkour {
+        padding: 8px 10px;
+      }
+
+      #view-arena.is-parkour-mode .pk-hud-row {
+        margin-bottom: 6px;
+        gap: 4px;
+      }
+
+      #view-arena.is-parkour-mode .pk-progress-wrap {
+        margin-bottom: 6px;
+      }
+
+      #view-arena.is-parkour-mode .pk-stage-row {
+        margin-bottom: 6px;
+      }
+
+      #view-arena.is-parkour-mode .pk-stage-row .pk-stage-btn {
+        padding-top: 3px;
+        padding-bottom: 3px;
+      }
+
+      #view-arena.is-parkour-mode .pk-touch-controls {
+        margin-top: 6px;
+      }
+
+      #view-arena.is-parkour-mode .pk-touch-controls button {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+    }
+
+    @media (max-height: 500px) {
+      #view-arena.is-parkour-mode .pk-progress-wrap,
+      #view-arena.is-parkour-mode .pk-stage-row {
+        display: none;
+      }
+    }
+
+    .btn-3d {
+      border-radius: 1rem;
+      border-bottom-width: 4px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .card-duo {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-bottom-width: 5px;
+      border-radius: 1.5rem;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+
+    .card-duo:hover {
+      border-color: #38bdf8;
+    }
+
+    .cat-glow {
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85)) drop-shadow(0 6px 14px rgba(15, 23, 42, 0.25));
+    }
+
+    #view-home {
+      display: block;
+    }
+
+    #view-arena {
+      display: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LANDING PAGE / DOJO HUB                                       -->
+  <!-- ===================================================================== -->
+  <div id="view-home" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/95 backdrop-blur border-2 border-slate-200 border-b-4 rounded-2xl px-3.5 sm:px-5 py-3 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-lg shadow-inner">
+          🐈‍⬛
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="headerDojoName" class="font-black text-sm sm:text-base text-slate-900 tracking-tight">APD Olimpic Torre del Greco</span>
+            <span id="editionBadgeText" class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-black uppercase tracking-wider">Cat in Black Edition</span>
+          </div>
+          <p class="text-[11px] font-bold text-sky-700">Gokyo Kodokan &amp; IJF 2025-2028 Academy</p>
+        </div>
+      </div>
+
+      <!-- Language Toggle + Stats Pills + Dojo Settings -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Instant IT / EN Switch -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Language switcher">
+          <button type="button" id="langItHome" onclick="window.DojoApp.setLang('it')" class="px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-sky-600 text-white shadow-xs">
+            🇮🇹 IT
+          </button>
+          <button type="button" id="langEnHome" onclick="window.DojoApp.setLang('en')" class="px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer text-slate-600 hover:text-slate-900">
+            🇬🇧 EN
+          </button>
+        </div>
+
+        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900 flex items-center gap-1">
+          <span>🔥</span>
+          <span id="homeStreakVal">1</span>
+          <span id="lblStreak">Giorni</span>
+        </div>
+
+        <div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-black text-sky-900 flex items-center gap-1">
+          <span>⚡</span>
+          <span id="homeXpVal">0</span>
+          <span>XP</span>
+        </div>
+
+        <button type="button" onclick="window.DojoApp.openSettings()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-black text-slate-800 cursor-pointer flex items-center gap-1">
+          <span>⚙️</span>
+          <span id="settingsBtnText">Dojo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Banner con Mascotte "Cat in Black" -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-5 sm:p-7 mb-6 border-2 border-slate-800 shadow-lg">
+      <!-- Decorazioni Dojo/Feline discrete sullo sfondo -->
+      <div class="pointer-events-none absolute -right-6 -bottom-6 text-8xl opacity-10 select-none">🐾</div>
+      <div class="pointer-events-none absolute right-44 top-3 text-5xl opacity-10 select-none">柔道</div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center relative z-10">
+        <!-- SVG Mascotte Cat in Black ad alta definizione -->
+        <div class="md:col-span-4 flex flex-col items-center justify-center">
+          <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-3xl bg-gradient-to-b from-slate-800 to-slate-950 border-2 border-sky-400/50 flex items-center justify-center p-2 shadow-xl">
+            <svg viewBox="0 0 220 220" class="w-full h-full cat-glow" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cat in Black Judoka Mascot">
+              <!-- Aura soffusa -->
+              <circle cx="110" cy="110" r="92" fill="rgba(255,255,255,0.06)" />
+              <!-- Orecchie nere appuntite -->
+              <polygon points="56,74 48,24 90,52" fill="#27272a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+              <polygon points="164,74 172,24 130,52" fill="#27272a" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+              <polygon points="61,67 56,36 82,53" fill="#3f3f46" />
+              <polygon points="159,67 164,36 138,53" fill="#3f3f46" />
+              <!-- Testa felina -->
+              <ellipse cx="110" cy="76" rx="52" ry="42" fill="#3f3f46" stroke="#18181b" stroke-width="3" />
+              <ellipse cx="110" cy="80" rx="46" ry="34" fill="#52525b" opacity="0.45" />
+              <!-- Sopracciglia -->
+              <ellipse cx="86" cy="58" rx="7" ry="3.5" fill="#18181b" />
+              <ellipse cx="134" cy="58" rx="7" ry="3.5" fill="#18181b" />
+              <!-- Occhi azzurro ghiaccio -->
+              <path d="M68,72 Q85,62 100,73 Q85,82 68,72 Z" fill="#0ea5e9" stroke="#09090b" stroke-width="2" />
+              <path d="M152,72 Q135,62 120,73 Q135,82 152,72 Z" fill="#0ea5e9" stroke="#09090b" stroke-width="2" />
+              <circle cx="85" cy="72" r="4.5" fill="#09090b" />
+              <circle cx="135" cy="72" r="4.5" fill="#09090b" />
+              <circle cx="83" cy="70" r="1.8" fill="#ffffff" />
+              <circle cx="133" cy="70" r="1.8" fill="#ffffff" />
+              <!-- Musetto, naso rosa, zannette e linguetta -->
+              <ellipse cx="98" cy="88" rx="13" ry="10" fill="#52525b" />
+              <ellipse cx="122" cy="88" rx="13" ry="10" fill="#52525b" />
+              <polygon points="104,81 116,81 110,88" fill="#fb7185" />
+              <!-- Linguetta rosa -->
+              <path d="M103,94 Q110,108 117,94 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="1.2" />
+              <!-- Micro zanne bianche -->
+              <polygon points="97,92 100,97 102,92" fill="#ffffff" />
+              <polygon points="118,92 120,97 123,92" fill="#ffffff" />
+              <!-- Baffi bianchi -->
+              <line x1="88" y1="87" x2="56" y2="83" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="88" y1="91" x2="58" y2="94" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="132" y1="87" x2="164" y2="83" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" />
+              <line x1="132" y1="91" x2="162" y2="94" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" />
+              <!-- Torace scuro sotto il judogi aperto -->
+              <path d="M84,115 L136,115 L146,195 L74,195 Z" fill="#27272a" />
+              <!-- Judogi bianco aperto con revers -->
+              <path d="M52,126 Q72,112 92,115 L110,162 L128,115 Q148,112 168,126 L184,168 L162,178 L152,154 L152,204 L68,204 L68,154 L58,178 L36,168 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5" stroke-linejoin="round" />
+              <!-- Revers del judogi -->
+              <path d="M90,115 L112,164 L102,168 L80,120 Z" fill="#e2e8f0" />
+              <path d="M130,115 L108,164 L118,168 L140,120 Z" fill="#e2e8f0" />
+              <!-- Zampe nere con fasce bianche (Finger Tape) -->
+              <ellipse cx="44" cy="172" rx="13" ry="12" fill="#27272a" stroke="#09090b" stroke-width="2" />
+              <rect x="37" y="166" width="14" height="6" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />
+              <ellipse cx="176" cy="172" rx="13" ry="12" fill="#27272a" stroke="#09090b" stroke-width="2" />
+              <rect x="169" y="166" width="14" height="6" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1" />
+              <!-- Cintura Nera annodata -->
+              <rect x="66" y="162" width="88" height="12" rx="4" fill="#09090b" />
+              <path d="M104,168 L74,198 L85,203 L110,174 Z" fill="#09090b" />
+              <path d="M116,168 L146,198 L135,203 L110,174 Z" fill="#09090b" />
+              <rect x="102" y="160" width="16" height="16" rx="4" fill="#18181b" stroke="#3f3f46" stroke-width="1.5" />
+            </svg>
+          </div>
+          <span id="catHeroTag" class="mt-2 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black tracking-wide">
+            Hero: Cat in Black • Cintura Nera
+          </span>
+        </div>
+
+        <!-- Testo Hero, Nome Atleta e Barra Grado -->
+        <div class="md:col-span-8 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-extrabold">
+            <span>🥋</span>
+            <span>Dai Ikkyo → Dai Gokyo + Dan &amp; IJF Rules</span>
+          </div>
+
+          <h1 id="heroTitle" class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+            Olimpic Dojo Quest
+          </h1>
+
+          <p id="heroSubtitle" class="text-sm sm:text-base text-slate-200 font-semibold leading-relaxed">
+            Corri, salta e padroneggia il programma del Gokyo e il regolamento IJF insieme a <strong>Cat in Black</strong>!
+          </p>
+
+          <!-- Input Nome Atleta + Grado Dojo -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <input
+                type="text"
+                id="athleteNameInput"
+                maxlength="28"
+                oninput="window.DojoApp.updateAthleteName(this.value)"
+                placeholder="Inserisci il nome dell'atleta..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-300 text-sm font-extrabold focus:outline-none focus:border-sky-400"
+              />
+            </div>
+
+            <div class="bg-white/10 border border-white/20 rounded-xl px-3.5 py-2 flex flex-col justify-center">
+              <div class="flex items-center justify-between text-xs font-black">
+                <span class="text-amber-300"><span id="lblRank">Grado</span>: <span id="rankTitleText">Allievo Dojo</span></span>
+                <span id="xpNextText" class="text-sky-200">Prossimo: 250 XP</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                <div id="xpProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 10%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: SELEZIONE LIVELLO GOKYO / CINTURA -->
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 id="step1Title" class="text-base sm:text-lg font-black text-slate-900">
+          1. Scegli il tuo Livello d'Esame (Gokyo &amp; Dan)
+        </h2>
+        <span id="step1Hint" class="text-xs font-extrabold text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">
+          6 Livelli Disponibili
+        </span>
+      </div>
+      <div id="levelGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- STEP 2: 4 MODALITÀ DI GIOCO -->
+    <section class="mb-6">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 id="step2Title" class="text-base sm:text-lg font-black text-slate-900">
+          2. Avvia una Sfida con Cat in Black
+        </h2>
+        <span id="step2Hint" class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
+          Arena dedicata a tutto schermo
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Modalità 1: Dojo Parkour & Jump (Azione pura a 6 stage) -->
+        <article class="card-duo p-5 flex flex-col justify-between bg-gradient-to-br from-white to-sky-50/70">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="mParkourBadge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 text-[11px] font-black tracking-wide">
+                CAT IN BLACK • 6 STAGE
+              </span>
+              <span class="text-xl">🐈‍⬛⛩️</span>
+            </div>
+            <h3 id="mParkourTitle" class="text-xl font-black text-slate-900 mb-1">
+              Dojo Parkour &amp; Jump
+            </h3>
+            <p id="mParkourDesc" class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              Guida <strong>Cat in Black</strong> tra <strong>6 percorsi puri</strong> senza quiz: schiva le <strong>Bilance</strong>, indossa la <strong>Sudorina</strong>, lancia il <strong>Nastro per dita</strong>, salta le <strong>Kettlebell</strong> e raggiungi il <strong>Portale Torii</strong>!
+            </p>
+          </div>
+          <button type="button" id="btnStartParkour" onclick="window.DojoApp.startParkour()" class="btn-3d mt-4 w-full py-3 px-4 bg-sky-600 hover:bg-sky-500 border-sky-800 text-white font-black text-sm">
+            ▶ Gioca Subito
+          </button>
+        </article>
+
+        <!-- Modalità 2: Esame del Gokyo -->
+        <article class="card-duo p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="mExamBadge" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-black tracking-wide">
+                ESAME
+              </span>
+              <span class="text-xl">🥋📜</span>
+            </div>
+            <h3 id="mExamTitle" class="text-xl font-black text-slate-900 mb-1">
+              Esame del Gokyo
+            </h3>
+            <p id="mExamDesc" class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              10 domande mirate sul programma del livello scelto con spiegazione tecnica del Maestro e voto finale.
+            </p>
+          </div>
+          <button type="button" id="btnStartExam" onclick="window.DojoApp.startQuiz('exam')" class="btn-3d mt-4 w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-sm">
+            ▶ Inizia Esame
+          </button>
+        </article>
+
+        <!-- Modalità 3: Arbitro IJF & Regole -->
+        <article class="card-duo p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="mRefBadge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-black tracking-wide">
+                IJF 2025-28
+              </span>
+              <span class="text-xl">⚖️🏅</span>
+            </div>
+            <h3 id="mRefTitle" class="text-xl font-black text-slate-900 mb-1">
+              Arbitro IJF &amp; Regole
+            </h3>
+            <p id="mRefDesc" class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              Mettiti alla prova su Yuko, Waza-ari, Ippon, penalità Shido e situazioni reali di gara secondo le regole IJF.
+            </p>
+          </div>
+          <button type="button" id="btnStartReferee" onclick="window.DojoApp.startQuiz('referee')" class="btn-3d mt-4 w-full py-3 px-4 bg-amber-400 hover:bg-amber-300 border-amber-600 text-slate-950 font-black text-sm">
+            ▶ Sfida Arbitraggio
+          </button>
+        </article>
+
+        <!-- Modalità 4: Speed Combo 60s -->
+        <article class="card-duo p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="mSpeedBadge" class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-900 text-[11px] font-black tracking-wide">
+                60 SECONDI
+              </span>
+              <span class="text-xl">⚡🔥</span>
+            </div>
+            <h3 id="mSpeedTitle" class="text-xl font-black text-slate-900 mb-1">
+              Speed Combo 60s
+            </h3>
+            <p id="mSpeedDesc" class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              Rispondi più velocemente possibile in 60 secondi accumulando moltiplicatori Combo su tecniche e terminologia!
+            </p>
+          </div>
+          <button type="button" id="btnStartSpeed" onclick="window.DojoApp.startQuiz('speed')" class="btn-3d mt-4 w-full py-3 px-4 bg-cyan-500 hover:bg-cyan-400 border-cyan-700 text-slate-950 font-black text-sm">
+            ▶ Sfida Lampo
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Footer Barra Condivisione Coach -->
+    <footer class="bg-white border-2 border-slate-200 border-b-4 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-center sm:text-left">
+        <span class="text-2xl">📲</span>
+        <p id="coachShareHint" class="text-xs sm:text-sm font-extrabold text-slate-700">
+          Hai completato un allenamento con Cat in Black? Invia il riepilogo al Maestro su WhatsApp!
+        </p>
+      </div>
+      <button type="button" id="btnOpenSummary" onclick="window.DojoApp.openSummaryOnly()" class="btn-3d shrink-0 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 border-slate-950 text-white text-xs sm:text-sm font-black">
+        📲 Riepilogo &amp; WhatsApp Coach
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: FULLSCREEN DEDICATED ARENA                                    -->
+  <!-- ===================================================================== -->
+  <div id="view-arena" class="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5">
+
+    <!-- Arena Top Bar -->
+    <div class="arena-topbar bg-white border-2 border-slate-200 border-b-4 rounded-2xl px-3 sm:px-4 py-2.5 mb-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <button type="button" onclick="window.DojoApp.backToHome()" class="btn-3d py-2 px-3.5 bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900 text-xs sm:text-sm font-black flex items-center gap-1.5">
+        <span>←</span>
+        <span id="backDojoLabel">Torna al Dojo</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span class="text-base">🐈‍⬛</span>
+        <span id="arenaModeTitle" class="font-black text-sm sm:text-base text-slate-900">Dojo Parkour &amp; Jump</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+          <button type="button" id="langItArena" onclick="window.DojoApp.setLang('it')" class="px-2 py-1 rounded-lg text-[11px] font-black cursor-pointer bg-sky-600 text-white">
+            🇮🇹 IT
+          </button>
+          <button type="button" id="langEnArena" onclick="window.DojoApp.setLang('en')" class="px-2 py-1 rounded-lg text-[11px] font-black cursor-pointer text-slate-600">
+            🇬🇧 EN
+          </button>
+        </div>
+
+        <span class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-xs font-black text-sky-900">
+          ⚡ <span id="arenaXpVal">0</span> XP
+        </span>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW A: DOJO PARKOUR & JUMP (PURE ACTION, 6 STAGES) -->
+    <div id="subview-parkour" class="bg-white border-2 border-slate-200 border-b-4 rounded-3xl p-3.5 sm:p-5 shadow-sm">
+      <!-- HUD Parkour -->
+      <div class="pk-hud-row flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span id="pkShields" class="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sm font-black">🛡️🛡️🛡️</span>
+          <span id="pkStageBadge" class="px-3 py-1 rounded-full bg-slate-900 text-sky-300 border border-sky-400 text-xs font-black">
+            Stage 1 / 6
+          </span>
+          <span id="pkComboBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black">
+            Combo x1
+          </span>
+          <span id="pkTapeAmmoBadge" class="px-2.5 py-1 rounded-full bg-white text-slate-900 border-2 border-slate-300 text-xs font-black">
+            🩹 <span id="pkTapeAmmo">3</span>
+          </span>
+          <span id="pkSaunaBadge" class="hidden px-2.5 py-1 rounded-full bg-cyan-400 text-slate-950 border border-cyan-600 text-xs font-black">
+            🧥 <span id="pkSaunaSec">0.0</span>s
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-black">
+          <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900">⛩️ <span id="pkEmblems">0</span></span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">⭐ <span id="pkScore">0</span></span>
+          <span class="px-3 py-1 rounded-full bg-slate-900 text-cyan-300">⏱ <span id="pkTimer">75</span>s</span>
+        </div>
+      </div>
+
+      <!-- Barra Avanzamento Stage verso il Portale Torii -->
+      <div class="pk-progress-wrap mb-3">
+        <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-600 mb-1">
+          <span id="pkCourseLabel">Percorso Cat in Black</span>
+          <span id="pkProgressPct" class="text-sky-700 font-black">0% → ⛩️ Torii</span>
+        </div>
+        <div class="relative w-full h-3 bg-slate-200 rounded-full overflow-visible border border-slate-300">
+          <div id="pkProgressFill" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-100" style="width: 0%;"></div>
+          <span id="pkProgressHero" class="absolute -top-2.5 -ml-2.5 text-sm transition-all duration-100" style="left: 0%;">🐈‍⬛</span>
+        </div>
+      </div>
+
+      <!-- Selettore Rapido Stage 1..6 -->
+      <div class="pk-stage-row grid grid-cols-6 gap-1.5 mb-3">
+        <button type="button" data-pkstage="0" onclick="window.DojoApp.selectParkourStage(0)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-sky-600 border-sky-800 text-white">S1</button>
+        <button type="button" data-pkstage="1" onclick="window.DojoApp.selectParkourStage(1)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800">S2</button>
+        <button type="button" data-pkstage="2" onclick="window.DojoApp.selectParkourStage(2)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800">S3</button>
+        <button type="button" data-pkstage="3" onclick="window.DojoApp.selectParkourStage(3)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800">S4</button>
+        <button type="button" data-pkstage="4" onclick="window.DojoApp.selectParkourStage(4)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800">S5</button>
+        <button type="button" data-pkstage="5" onclick="window.DojoApp.selectParkourStage(5)" class="pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800">S6</button>
+      </div>
+
+      <!-- Canvas Platformer con Overlay di fine stage -->
+      <div class="pk-canvas-stage relative">
+        <canvas id="parkourCanvas"></canvas>
+
+        <div id="pkStageOverlay" class="hidden absolute inset-0 rounded-2xl bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full text-center border-2 border-slate-200 shadow-xl">
+            <div id="pkOverlayEmoji" class="text-4xl mb-2">🐈‍⬛⛩️</div>
+            <span id="pkOverlayBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black mb-2">
+              PORTALE TORII RAGGIUNTO!
+            </span>
+            <h3 id="pkOverlayTitle" class="text-xl font-black text-slate-900 mb-1">Stage 1 • Dai Ikkyo</h3>
+            <p id="pkOverlayStats" class="text-sm font-extrabold text-sky-700 mb-4">+80 XP • Score: 240 pt</p>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+              <button type="button" id="pkNextStageBtn" onclick="window.DojoApp.nextParkourStage()" class="btn-3d py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white text-xs sm:text-sm font-black">
+                ▶ Prossimo Livello
+              </button>
+              <button type="button" id="pkRetryStageBtn" onclick="window.DojoApp.retryParkourStage()" class="btn-3d py-2.5 px-4 bg-sky-600 hover:bg-sky-500 border-sky-800 text-white text-xs sm:text-sm font-black">
+                ↻ Ripeti Stage
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pulsanti Touch Grandi per Smartphone & Tablet -->
+      <div class="pk-touch-controls grid grid-cols-3 gap-2 sm:gap-3 mt-4">
+        <button id="pkRollBtn" type="button" onclick="window.DojoApp.parkourRoll()" class="btn-3d py-3.5 px-2 sm:px-4 bg-cyan-400 hover:bg-cyan-300 border-cyan-600 text-slate-950 font-black text-[11px] sm:text-sm">
+          🌀 CAPOVOLTA (Giù/S)
+        </button>
+        <button id="pkTapeBtn" type="button" onclick="window.DojoApp.parkourThrowTape()" class="btn-3d py-3.5 px-2 sm:px-4 bg-amber-300 hover:bg-amber-200 border-amber-500 text-slate-950 font-black text-[11px] sm:text-sm">
+          🩹 LANCIA NASTRO (F/X)
+        </button>
+        <button id="pkJumpBtn" type="button" onclick="window.DojoApp.parkourJump()" class="btn-3d py-3.5 px-2 sm:px-4 bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white font-black text-[11px] sm:text-sm">
+          ⬆️ SALTA / 2X (Spazio)
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW B: QUIZ / ESAME GOKYO / ARBITRO IJF / SPEED COMBO -->
+    <div id="subview-quiz" class="hidden bg-white border-2 border-slate-200 border-b-4 rounded-3xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="qzProgressBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black">1 / 10</span>
+          <span id="qzLevelTag" class="px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-xs font-black">Dai Ikkyo</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
+          <span id="qzComboPill" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Combo x1</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">⭐ <span id="qzScoreVal">0</span></span>
+          <span id="qzTimerPill" class="px-3 py-1 rounded-full bg-slate-900 text-cyan-300">⏱ <span id="qzTimerVal">20</span>s</span>
+        </div>
+      </div>
+
+      <h3 id="qzQuestionText" class="text-lg sm:text-2xl font-black text-slate-900 leading-snug mb-5">
+        Domanda...
+      </h3>
+
+      <div id="qzOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <div id="qzFeedbackBox" class="hidden mt-5 p-4 rounded-2xl border-2 text-sm">
+        <p id="qzFeedbackTitle" class="font-black text-base mb-1"></p>
+        <p id="qzFeedbackDesc" class="font-semibold text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button type="button" id="qzNextBtn" onclick="window.DojoApp.nextQuizQuestion()" class="hidden btn-3d py-3 px-6 bg-sky-600 hover:bg-sky-500 border-sky-800 text-white font-black text-sm">
+          Continua →
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW C: SCHEDA RIEPILOGO & WHATSAPP COACH -->
+    <div id="subview-summary" class="hidden bg-white border-2 border-slate-200 border-b-4 rounded-3xl p-5 sm:p-7 shadow-sm">
+      <div class="text-center max-w-xl mx-auto">
+        <div id="sumEmoji" class="text-5xl mb-2">🐈‍⬛🏆</div>
+        <h2 id="sumHeadline" class="text-2xl sm:text-3xl font-black text-slate-900">
+          Prova superata con onore!
+        </h2>
+        <p id="sumSubtext" class="text-sm font-bold text-slate-600 mt-1">
+          Risultato registrato per APD Olimpic Torre del Greco.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 my-5">
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+          <div id="sumScoreLbl" class="text-[11px] font-extrabold uppercase text-sky-800">Punti / Voto</div>
+          <div id="sumScoreVal" class="text-base sm:text-xl font-black text-slate-900 mt-1">0 pt</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+          <div id="sumAccLbl" class="text-[11px] font-extrabold uppercase text-emerald-800">Precisione</div>
+          <div id="sumAccVal" class="text-base sm:text-xl font-black text-emerald-900 mt-1">100%</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+          <div id="sumLevelLbl" class="text-[11px] font-extrabold uppercase text-amber-800">Livello</div>
+          <div id="sumLevelVal" class="text-xs sm:text-base font-black text-amber-950 mt-1 truncate">Dai Ikkyo</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="waMessageBox" id="sumWaLabel" class="text-xs font-black text-slate-700">
+            Messaggio pronto per il Maestro (WhatsApp):
+          </label>
+          <button type="button" id="btnCopyWa" onclick="window.DojoApp.copyWhatsAppSummary()" class="btn-3d py-1.5 px-3.5 bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white text-xs font-black">
+            📋 Copia per WhatsApp
+          </button>
+        </div>
+        <textarea id="waMessageBox" rows="6" readonly class="w-full rounded-xl bg-white border border-slate-300 p-3 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none"></textarea>
+      </div>
+
+      <div class="mt-5 flex flex-col sm:flex-row gap-3">
+        <button type="button" id="btnPlayAgain" onclick="window.DojoApp.replayLastMode()" class="btn-3d flex-1 py-3.5 px-5 bg-sky-600 hover:bg-sky-500 border-sky-800 text-white font-black text-sm">
+          ↻ Rigioca
+        </button>
+        <button type="button" id="btnSummaryBack" onclick="window.DojoApp.backToHome()" class="btn-3d flex-1 py-3.5 px-5 bg-slate-900 hover:bg-slate-800 border-slate-950 text-white font-black text-sm">
+          ← Torna al Dojo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PERSONALIZZAZIONE DOJO                                          -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl border-2 border-slate-200 max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="setTitle" class="text-lg font-black text-slate-900">Personalizza il Dojo</h3>
+        <button type="button" onclick="window.DojoApp.closeSettings()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer">✕</button>
+      </div>
+
+      <label for="dojoNameInput" id="setDojoLbl" class="block text-xs font-extrabold uppercase text-slate-600 mb-1.5">
+        Nome Società / Dojo
+      </label>
+      <input id="dojoNameInput" type="text" maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 font-extrabold text-sm text-slate-900 mb-5 focus:outline-none focus:border-sky-600" />
+
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="setResetBtn" onclick="window.DojoApp.resetAllProgress()" class="py-2.5 px-3 rounded-xl text-xs font-black text-amber-800 bg-amber-100 hover:bg-amber-200 cursor-pointer">
+          Azzera Progressi
+        </button>
+        <button type="button" id="setSaveBtn" onclick="window.DojoApp.saveSettings()" class="btn-3d py-2.5 px-5 bg-sky-600 hover:bg-sky-500 border-sky-800 text-white text-xs sm:text-sm font-black">
+          Salva e Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "olimpic_dojo_cat_in_black_v3";
+
+      var defaultState = {
+        lang: "it",
+        dojoName: "APD Olimpic Torre del Greco",
+        athleteName: "",
+        xp: 0,
+        streak: 1,
+        lastPlayDate: "",
+        selectedLevel: "gokyo1",
+        levelStars: {},
+        lastResult: null
+      };
+
+      var state = loadState();
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneObj(defaultState);
+          var parsed = JSON.parse(raw);
+          var merged = cloneObj(defaultState);
+          for (var k in parsed) {
+            if (Object.prototype.hasOwnProperty.call(parsed, k)) {
+              merged[k] = parsed[k];
+            }
+          }
+          if (!merged.levelStars || typeof merged.levelStars !== "object") {
+            merged.levelStars = {};
+          }
+          return merged;
+        } catch (e) {
+          return cloneObj(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Safe fallback in sandboxed environments
+        }
+      }
+
+      function notifySportPassXp(opts) {
+        try {
+          if (!window.parent || window.parent === window) return;
+          var info = opts || {};
+          var xpDelta = Math.max(0, Math.round(Number(info.xpDelta) || 0));
+          window.parent.postMessage({
+            source: "olimpic-dojo-quest",
+            type: info.type || "xp_update",
+            xp: Math.max(0, Math.round(Number(state.xp) || 0)),
+            xpDelta: xpDelta,
+            mode: info.mode || activeSession || "",
+            levelId: info.levelId || state.selectedLevel || "",
+            score: Number.isFinite(Number(info.score)) ? Number(info.score) : 0,
+            passed: info.passed !== undefined ? Boolean(info.passed) : undefined,
+            timestamp: new Date().toISOString()
+          }, "*");
+        } catch (e) {
+          // Safe fallback when running standalone
+        }
+      }
+
+      function cloneObj(o) {
+        return JSON.parse(JSON.stringify(o));
+      }
+
+      // 6 Livelli del Gokyo Kodokan + Cinture Nere Dan & Regolamento IJF 2025-2028
+      var LEVELS = [
+        {
+          id: "gokyo1",
+          beltColor: "#facc15",
+          beltBorder: "#ca8a04",
+          title: { it: "1° Gruppo • Dai Ikkyo", en: "1st Group • Dai Ikkyo" },
+          belt: { it: "Cintura Bianca / Gialla", en: "White / Yellow Belt" },
+          techniques: "De-ashi-harai, Hiza-guruma, Sasae-tsurikomi-ashi, Uki-goshi, Osoto-gari, O-goshi, Ouchi-gari, Seoi-nage"
+        },
+        {
+          id: "gokyo2",
+          beltColor: "#fb923c",
+          beltBorder: "#ea580c",
+          title: { it: "2° Gruppo • Dai Nikyo", en: "2nd Group • Dai Nikyo" },
+          belt: { it: "Cintura Arancione", en: "Orange Belt" },
+          techniques: "Kosoto-gari, Kouchi-gari, Koshi-guruma, Tsurikomi-goshi, Okuri-ashi-harai, Tai-otoshi, Harai-goshi, Uchi-mata"
+        },
+        {
+          id: "gokyo3",
+          beltColor: "#22c55e",
+          beltBorder: "#15803d",
+          title: { it: "3° Gruppo • Dai Sankyo", en: "3rd Group • Dai Sankyo" },
+          belt: { it: "Cintura Verde", en: "Green Belt" },
+          techniques: "Kosoto-gake, Tsuri-goshi, Yoko-otoshi, Ashi-guruma, Hane-goshi, Harai-tsurikomi-ashi, Tomoe-nage, Kata-guruma"
+        },
+        {
+          id: "gokyo4",
+          beltColor: "#0284c7",
+          beltBorder: "#0369a1",
+          title: { it: "4° Gruppo • Dai Yonkyo", en: "4th Group • Dai Yonkyo" },
+          belt: { it: "Cintura Blu", en: "Blue Belt" },
+          techniques: "Sumi-gaeshi, Tani-otoshi, Hane-makikomi, Sukui-nage, Utsuri-goshi, O-guruma, Soto-makikomi, Uki-otoshi"
+        },
+        {
+          id: "gokyo5",
+          beltColor: "#78350f",
+          beltBorder: "#451a03",
+          title: { it: "5° Gruppo • Dai Gokyo", en: "5th Group • Dai Gokyo" },
+          belt: { it: "Cintura Marrone", en: "Brown Belt" },
+          techniques: "Osoto-guruma, Uki-waza, Yoko-wakare, Yoko-guruma, Ushiro-goshi, Ura-nage, Sumi-otoshi, Yoko-gake"
+        },
+        {
+          id: "dan_ijf",
+          beltColor: "#09090b",
+          beltBorder: "#38bdf8",
+          title: { it: "Cinture Nere • Dan & Oltre", en: "Black Belts • Dan & Beyond" },
+          belt: { it: "1° Dan+ • Shinmeisho & IJF", en: "1st Dan+ • Shinmeisho & IJF" },
+          techniques: "Shinmeisho-no-waza, Habukareta-waza, Katame-waza (Osaekomi, Shime, Kansetsu) & Regolamento IJF 2025-2028"
+        }
+      ];
+
+      // Banca Quesiti Bilingue Completa (Gokyo 1..5 + Dan & Regolamento IJF 2025-2028)
+      var QUESTIONS = [
+        // GOKYO 1
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "Qual è la prima tecnica del 1° Gruppo (Dai Ikkyo) del Gokyo, basata sulla spazzata del piede avanzante?",
+            en: "Which is the very first technique of the 1st Group (Dai Ikkyo) of the Gokyo, sweeping the advancing foot?"
+          },
+          opts: {
+            it: ["De-ashi-harai", "Osoto-gari", "O-goshi", "Tai-otoshi"],
+            en: ["De-ashi-harai", "Osoto-gari", "O-goshi", "Tai-otoshi"]
+          },
+          ans: 0,
+          exp: {
+            it: "De-ashi-harai (spazzata del piede avanzante) apre il Dai Ikkyo e premia il tempismo perfetto sul passo di Uke.",
+            en: "De-ashi-harai (advancing foot sweep) opens Dai Ikkyo and rewards exact timing on Uke's step."
+          }
+        },
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "In Hiza-guruma (Dai Ikkyo), dove si appoggia la pianta del piede di Tori per far ruotare Uke?",
+            en: "In Hiza-guruma (Dai Ikkyo), where does Tori place the sole of the foot to wheel Uke over?"
+          },
+          opts: {
+            it: ["Sulla caviglia interna", "Sul ginocchio di Uke (ruota sul ginocchio)", "Sull'anca opposta", "Dietro il tallone"],
+            en: ["On the inner ankle", "On Uke's knee (knee wheel)", "On the opposite hip", "Behind the heel"]
+          },
+          ans: 1,
+          exp: {
+            it: "Hiza-guruma significa 'ruota sul ginocchio': il piede blocca il ginocchio mentre le braccia guidano la rotazione.",
+            en: "Hiza-guruma means 'knee wheel': the foot blocks Uke's knee while the hands guide the circular wheeling action."
+          }
+        },
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "Quale tecnica di anca del Dai Ikkyo prevede di cingere la vita di Uke con un braccio dietro la schiena?",
+            en: "Which hip technique in Dai Ikkyo involves wrapping one arm around Uke's waist behind the back?"
+          },
+          opts: {
+            it: ["Uki-goshi e O-goshi", "Sasae-tsurikomi-ashi", "Osoto-gari", "Seoi-nage"],
+            en: ["Uki-goshi and O-goshi", "Sasae-tsurikomi-ashi", "Osoto-gari", "Seoi-nage"]
+          },
+          ans: 0,
+          exp: {
+            it: "Sia Uki-goshi ('anca fluttuante') sia O-goshi ('grande anca') utilizzano la presa intorno alla cintura/schiena.",
+            en: "Both Uki-goshi ('floating hip') and O-goshi ('major hip') use an arm wrap around Uke's waist."
+          }
+        },
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "Come si traduce 'Osoto-gari', celebre tecnica di Ashi-waza del Dai Ikkyo?",
+            en: "How does 'Osoto-gari', the famous Ashi-waza throw from Dai Ikkyo, translate?"
+          },
+          opts: {
+            it: ["Piccola falciata interna", "Grande falciata esterna", "Proiezione di spalla", "Blocco della caviglia"],
+            en: ["Minor inner reap", "Major outer reap", "Shoulder throw", "Ankle block"]
+          },
+          ans: 1,
+          exp: {
+            it: "O = grande, Soto = esterno, Gari = falciata: sbilanciamento sull'angolo posteriore e falciata ampia.",
+            en: "O = major, Soto = outer, Gari = reap: off-balancing onto the rear corner followed by a powerful outer reap."
+          }
+        },
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "Quale tecnica chiude l'elenco delle 8 proiezioni del 1° Gruppo (Dai Ikkyo)?",
+            en: "Which throw closes the 8-technique list of the 1st Group (Dai Ikkyo)?"
+          },
+          opts: {
+            it: ["Uchi-mata", "Seoi-nage", "Harai-goshi", "Tomoe-nage"],
+            en: ["Uchi-mata", "Seoi-nage", "Harai-goshi", "Tomoe-nage"]
+          },
+          ans: 1,
+          exp: {
+            it: "Seoi-nage ('proiezione sul dorso/spalla') è l'ottava e ultima tecnica del Dai Ikkyo.",
+            en: "Seoi-nage ('shoulder/back throw') is the eighth and final technique of Dai Ikkyo."
+          }
+        },
+        {
+          level: "gokyo1",
+          type: "exam",
+          q: {
+            it: "Cosa significa 'Sasae-tsurikomi-ashi' nel programma di cintura bianca/gialla?",
+            en: "What does 'Sasae-tsurikomi-ashi' mean in the white/yellow belt syllabus?"
+          },
+          opts: {
+            it: ["Blocco del piede tirando e sollevando", "Grande anca rotante", "Falciata interna", "Caduta laterale"],
+            en: ["Propping/supporting foot throw with lifting-pulling", "Major rotating hip", "Inner reap", "Side breakfall"]
+          },
+          ans: 0,
+          exp: {
+            it: "Sasae significa 'sostenere/bloccare': il piede ferma la caviglia di Uke mentre le mani tirano e sollevano.",
+            en: "Sasae means 'prop/support': Tori's foot blocks Uke's ankle while the hands lift and pull."
+          }
+        },
+
+        // GOKYO 2
+        {
+          level: "gokyo2",
+          type: "exam",
+          q: {
+            it: "Quale celebre proiezione di Te-waza del 2° Gruppo (Dai Nikyo) sbarra il corpo di Uke davanti alla gamba tesa di Tori?",
+            en: "Which famous Te-waza throw in the 2nd Group (Dai Nikyo) drops the body across Uke's front with a stretched blocking leg?"
+          },
+          opts: {
+            it: ["Tai-otoshi", "O-goshi", "Tomoe-nage", "Ura-nage"],
+            en: ["Tai-otoshi", "O-goshi", "Tomoe-nage", "Ura-nage"]
+          },
+          ans: 0,
+          exp: {
+            it: "Tai-otoshi ('rovesciamento del corpo') appartiene alle tecniche di mano (Te-waza) del Dai Nikyo.",
+            en: "Tai-otoshi ('body drop') is classified as a hand technique (Te-waza) in Dai Nikyo."
+          }
+        },
+        {
+          level: "gokyo2",
+          type: "exam",
+          q: {
+            it: "In Okuri-ashi-harai (Dai Nikyo), come vengono spazzati i piedi dell'avversario?",
+            en: "In Okuri-ashi-harai (Dai Nikyo), how are the opponent's feet swept?"
+          },
+          opts: {
+            it: ["Uno dopo l'altro mentre si avvicinano nel passo laterale", "Solo il piede posteriore fermo", "Con un aggancio dall'interno", "In ginocchio"],
+            en: ["Both feet together as they close during a sideways step", "Only the stationary rear foot", "With an inside hook", "From the knees"]
+          },
+          ans: 0,
+          exp: {
+            it: "Okuri-ashi-harai ('spazzata dei piedi che si inseguono') sfrutta lo spostamento laterale per spazzare entrambi i piedi.",
+            en: "Okuri-ashi-harai ('following foot sweep') uses lateral movement to sweep both feet together."
+          }
+        },
+        {
+          level: "gokyo2",
+          type: "exam",
+          q: {
+            it: "Quali sono le due tecniche conclusiva di anca/gamba del 2° Gruppo (Dai Nikyo)?",
+            en: "Which are the two concluding hip/leg throws of the 2nd Group (Dai Nikyo)?"
+          },
+          opts: {
+            it: ["Harai-goshi e Uchi-mata", "O-goshi e Uki-goshi", "Sumi-gaeshi e Tani-otoshi", "Ura-nage e Yoko-gake"],
+            en: ["Harai-goshi and Uchi-mata", "O-goshi and Uki-goshi", "Sumi-gaeshi and Tani-otoshi", "Ura-nage and Yoko-gake"]
+          },
+          ans: 0,
+          exp: {
+            it: "Harai-goshi ('anca falciata') e Uchi-mata ('interno coscia') chiudono il Dai Nikyo.",
+            en: "Harai-goshi ('sweeping hip') and Uchi-mata ('inner thigh') conclude Dai Nikyo."
+          }
+        },
+        {
+          level: "gokyo2",
+          type: "exam",
+          q: {
+            it: "In Koshi-guruma (Dai Nikyo), dove posiziona il braccio destro Tori per eseguire la ruota sull'anca?",
+            en: "In Koshi-guruma (Dai Nikyo), where does Tori place the right arm to execute the hip wheel?"
+          },
+          opts: {
+            it: ["Intorno al collo/testa di Uke", "Sotto l'ascella", "Sulla cintura", "Sul polso"],
+            en: ["Around Uke's neck/head", "Under the armpit", "On the belt", "On the wrist"]
+          },
+          ans: 0,
+          exp: {
+            it: "Koshi-guruma ('ruota sull'anca') avvolge il collo di Uke per caricarlo e farlo ruotare sull'anca.",
+            en: "Koshi-guruma ('hip wheel') wraps around Uke's neck to load and wheel Uke over the hip."
+          }
+        },
+        {
+          level: "gokyo2",
+          type: "exam",
+          q: {
+            it: "Che differenza c'è tra Kosoto-gari e Kouchi-gari, entrambe nel Dai Nikyo?",
+            en: "What is the difference between Kosoto-gari and Kouchi-gari, both in Dai Nikyo?"
+          },
+          opts: {
+            it: ["Kosoto falcia dall'esterno, Kouchi falcia dall'interno", "Sono due immobilizzazioni", "Si eseguono solo a terra", "Non c'è differenza"],
+            en: ["Kosoto reaps from the outside, Kouchi reaps from the inside", "They are two pins", "Only done on the ground", "No difference"]
+          },
+          ans: 0,
+          exp: {
+            it: "Ko-soto = piccola esterna; Ko-uchi = piccola interna: entrambe richiedono rapidità e Kuzushi preciso.",
+            en: "Ko-soto = minor outer; Ko-uchi = minor inner: both demand speed and crisp Kuzushi."
+          }
+        },
+
+        // GOKYO 3
+        {
+          level: "gokyo3",
+          type: "exam",
+          q: {
+            it: "Qual è la prima tecnica di sacrificio (Ma-sutemi-waza) che compare nel 3° Gruppo (Dai Sankyo)?",
+            en: "Which is the first sacrifice technique (Ma-sutemi-waza) appearing in the 3rd Group (Dai Sankyo)?"
+          },
+          opts: {
+            it: ["Tomoe-nage", "Sumi-gaeshi", "Ura-nage", "Yoko-otoshi"],
+            en: ["Tomoe-nage", "Sumi-gaeshi", "Ura-nage", "Yoko-otoshi"]
+          },
+          ans: 0,
+          exp: {
+            it: "Tomoe-nage ('proiezione in cerchio') inaugura le tecniche di sacrificio sul dorso nel Dai Sankyo.",
+            en: "Tomoe-nage ('circle throw') introduces back-sacrifice throws in Dai Sankyo."
+          }
+        },
+        {
+          level: "gokyo3",
+          type: "exam",
+          q: {
+            it: "Quale tecnica di Te-waza chiude il Dai Sankyo caricando Uke sulle spalle (ruota sulle spalle)?",
+            en: "Which Te-waza technique concludes Dai Sankyo by loading Uke across the shoulders (shoulder wheel)?"
+          },
+          opts: {
+            it: ["Kata-guruma", "Seoi-nage", "Tsuri-goshi", "Hane-goshi"],
+            en: ["Kata-guruma", "Seoi-nage", "Tsuri-goshi", "Hane-goshi"]
+          },
+          ans: 0,
+          exp: {
+            it: "Kata-guruma ('ruota sulle spalle') è l'ottava tecnica del Dai Sankyo.",
+            en: "Kata-guruma ('shoulder wheel') is the eighth technique of Dai Sankyo."
+          }
+        },
+        {
+          level: "gokyo3",
+          type: "exam",
+          q: {
+            it: "In Tsuri-goshi (Dai Sankyo), come afferra Tori l'avversario per sollevarlo sull'anca?",
+            en: "In Tsuri-goshi (Dai Sankyo), how does Tori grip the opponent to lift onto the hip?"
+          },
+          opts: {
+            it: ["Afferra la cintura di Uke (sopra o sotto il braccio) sollevandolo", "Afferra entrambi i polsi", "Usa solo i piedi", "Afferra il pantalone"],
+            en: ["Grips Uke's belt (over or under the arm) to lift", "Grips both wrists", "Uses only feet", "Grips the trousers"]
+          },
+          ans: 0,
+          exp: {
+            it: "Tsuri-goshi ('anca sollevata') prevede la presa salda alla cintura per sollevare Uke sull'anca.",
+            en: "Tsuri-goshi ('lifting hip') uses a firm belt grip to hoist Uke onto the hip."
+          }
+        },
+        {
+          level: "gokyo3",
+          type: "exam",
+          q: {
+            it: "Quale tecnica del Dai Sankyo significa 'anca molleggiata / a molla'?",
+            en: "Which Dai Sankyo technique means 'springing hip'?"
+          },
+          opts: {
+            it: ["Hane-goshi", "Ashi-guruma", "Kosoto-gake", "Yoko-otoshi"],
+            en: ["Hane-goshi", "Ashi-guruma", "Kosoto-gake", "Yoko-otoshi"]
+          },
+          ans: 0,
+          exp: {
+            it: "Hane-goshi combina il caricamento d'anca con il colpo elastico della gamba piegata contro quella di Uke.",
+            en: "Hane-goshi combines hip loading with a springing lift of the bent leg against Uke's leg."
+          }
+        },
+
+        // GOKYO 4
+        {
+          level: "gokyo4",
+          type: "exam",
+          q: {
+            it: "Quale tecnica apre il 4° Gruppo (Dai Yonkyo) con un rovesciamento sull'angolo di Ma-sutemi-waza?",
+            en: "Which Ma-sutemi-waza corner reversal opens the 4th Group (Dai Yonkyo)?"
+          },
+          opts: {
+            it: ["Sumi-gaeshi", "Tomoe-nage", "Uki-waza", "Yoko-wakare"],
+            en: ["Sumi-gaeshi", "Tomoe-nage", "Uki-waza", "Yoko-wakare"]
+          },
+          ans: 0,
+          exp: {
+            it: "Sumi-gaeshi ('rovesciamento sull'angolo') è la prima tecnica del Dai Yonkyo.",
+            en: "Sumi-gaeshi ('corner reversal') is the first technique of Dai Yonkyo."
+          }
+        },
+        {
+          level: "gokyo4",
+          type: "exam",
+          q: {
+            it: "Quale tecnica del Dai Yonkyo significa 'caduta nella valle' (scivolamento dietro Uke con caduta laterale)?",
+            en: "Which Dai Yonkyo technique means 'valley drop' (sliding behind Uke into a side sacrifice)?"
+          },
+          opts: {
+            it: ["Tani-otoshi", "Uki-otoshi", "Sukui-nage", "O-guruma"],
+            en: ["Tani-otoshi", "Uki-otoshi", "Sukui-nage", "O-guruma"]
+          },
+          ans: 0,
+          exp: {
+            it: "Tani-otoshi ('caduta nella valle') è una potente tecnica di Yoko-sutemi-waza del Dai Yonkyo.",
+            en: "Tani-otoshi ('valley drop') is a classic Yoko-sutemi-waza throw in Dai Yonkyo."
+          }
+        },
+        {
+          level: "gokyo4",
+          type: "exam",
+          q: {
+            it: "Cosa indica 'Utsuri-goshi' nel programma del 4° Gruppo (Dai Yonkyo)?",
+            en: "What does 'Utsuri-goshi' refer to in the 4th Group (Dai Yonkyo) syllabus?"
+          },
+          opts: {
+            it: ["Cambio d'anca / trasferimento sull'altra anca (spesso in contrattacco)", "Grande ruota sulla gamba", "Avvolgimento esterno", "Caduta fluttuante"],
+            en: ["Changing/shifting hip throw (often used as a counter)", "Large leg wheel", "Outer wraparound", "Floating drop"]
+          },
+          ans: 0,
+          exp: {
+            it: "Utsuri-goshi ('cambio d'anca') solleva Uke davanti e lo trasferisce sull'anca per proiettarlo.",
+            en: "Utsuri-goshi ('hip shift') lifts Uke in front and switches hips to complete the throw."
+          }
+        },
+        {
+          level: "gokyo4",
+          type: "exam",
+          q: {
+            it: "Quale tecnica di mano (Te-waza) chiude il Dai Yonkyo usando solo il vuoto e il Kuzushi senza contatto d'anca?",
+            en: "Which hand technique (Te-waza) closes Dai Yonkyo using pure vacuum and Kuzushi without hip contact?"
+          },
+          opts: {
+            it: ["Uki-otoshi", "Soto-makikomi", "Hane-makikomi", "Sukui-nage"],
+            en: ["Uki-otoshi", "Soto-makikomi", "Hane-makikomi", "Sukui-nage"]
+          },
+          ans: 0,
+          exp: {
+            it: "Uki-otoshi ('caduta fluttuante') è la prima tecnica del Nage-no-kata e chiude il Dai Yonkyo.",
+            en: "Uki-otoshi ('floating drop') is the opening throw of Nage-no-kata and closes Dai Yonkyo."
+          }
+        },
+
+        // GOKYO 5
+        {
+          level: "gokyo5",
+          type: "exam",
+          q: {
+            it: "Quale tecnica di sacrificio all'indietro del 5° Gruppo (Dai Gokyo) inarca il dorso per proiettare Uke sopra la spalla?",
+            en: "Which back-sacrifice throw from the 5th Group (Dai Gokyo) arches the back to throw Uke overhead?"
+          },
+          opts: {
+            it: ["Ura-nage", "Ushiro-goshi", "Yoko-gake", "Sumi-otoshi"],
+            en: ["Ura-nage", "Ushiro-goshi", "Yoko-gake", "Sumi-otoshi"]
+          },
+          ans: 0,
+          exp: {
+            it: "Ura-nage ('proiezione all'indietro') è una tecnica spettacolare del Dai Gokyo e del Nage-no-kata.",
+            en: "Ura-nage ('rear throw') is a dramatic Ma-sutemi-waza throw in Dai Gokyo and Nage-no-kata."
+          }
+        },
+        {
+          level: "gokyo5",
+          type: "exam",
+          q: {
+            it: "Qual è l'ultima tecnica in assoluto delle 40 proiezioni tradizionali del Gokyo (8ª del Dai Gokyo)?",
+            en: "Which is the very last technique of the 40 traditional Gokyo throws (8th of Dai Gokyo)?"
+          },
+          opts: {
+            it: ["Yoko-gake", "Osoto-guruma", "Uki-waza", "Yoko-wakare"],
+            en: ["Yoko-gake", "Osoto-guruma", "Uki-waza", "Yoko-wakare"]
+          },
+          ans: 0,
+          exp: {
+            it: "Yoko-gake ('aggancio laterale con sacrificio') chiude il Dai Gokyo e completa le 40 tecniche.",
+            en: "Yoko-gake ('side body drop/hook') closes Dai Gokyo and completes all 40 traditional throws."
+          }
+        },
+        {
+          level: "gokyo5",
+          type: "exam",
+          q: {
+            it: "Che differenza c'è tra Ushiro-goshi e Ura-nage, entrambe presenti nel Dai Gokyo?",
+            en: "What distinguishes Ushiro-goshi from Ura-nage, both featured in Dai Gokyo?"
+          },
+          opts: {
+            it: ["Ushiro-goshi è Koshi-waza (resta in piedi sollevando sull'anca), Ura-nage è Ma-sutemi-waza", "Sono identiche", "Ushiro-goshi è una leva", "Ura-nage è un'immobilizzazione"],
+            en: ["Ushiro-goshi is Koshi-waza (stays standing lifting on hip), Ura-nage is Ma-sutemi-waza", "They are identical", "Ushiro-goshi is an armlock", "Ura-nage is a hold-down"]
+          },
+          ans: 0,
+          exp: {
+            it: "In Ushiro-goshi ('anca dietro') Tori solleva Uke da dietro e lo lascia cadere davanti restando in piedi.",
+            en: "In Ushiro-goshi ('rear hip') Tori lifts Uke from behind and drops Uke forward while staying on the feet."
+          }
+        },
+        {
+          level: "gokyo5",
+          type: "exam",
+          q: {
+            it: "Quale tecnica di mano (Te-waza) del Dai Gokyo proietta Uke sull'angolo posteriore senza sacrificio?",
+            en: "Which hand technique (Te-waza) in Dai Gokyo drops Uke onto the rear corner without sacrificing balance?"
+          },
+          opts: {
+            it: ["Sumi-otoshi", "Yoko-guruma", "Yoko-wakare", "Uki-waza"],
+            en: ["Sumi-otoshi", "Yoko-guruma", "Yoko-wakare", "Uki-waza"]
+          },
+          ans: 0,
+          exp: {
+            it: "Sumi-otoshi ('caduta sull'angolo') è la terza tecnica di Te-waza del Nage-no-kata e appartiene al Dai Gokyo.",
+            en: "Sumi-otoshi ('corner drop') is the third Te-waza throw in Nage-no-kata and belongs to Dai Gokyo."
+          }
+        },
+
+        // DAN & REGOLAMENTO IJF 2025-2028
+        {
+          level: "dan_ijf",
+          type: "exam",
+          q: {
+            it: "Cosa sono le 'Shinmeisho-no-waza' nel programma per Cinture Nere (1° Dan e oltre)?",
+            en: "What are 'Shinmeisho-no-waza' in the Black Belt (1st Dan and beyond) syllabus?"
+          },
+          opts: {
+            it: ["Le 19 tecniche di proiezione ufficialmente riconosciute dal Kodokan oltre le 40 del Gokyo", "Le cadute di base", "I saluti formali", "Le penalità gravi"],
+            en: ["The 19 throwing techniques officially recognized by the Kodokan beyond the 40 Gokyo throws", "Basic breakfalls", "Formal bows", "Grave penalties"]
+          },
+          ans: 0,
+          exp: {
+            it: "Include tecniche moderne e fondamentali come Morote-gari, Kuchiki-taoshi, Kibisu-gaeshi, Uchi-mata-sukashi e Ko-uchi-gaeshi.",
+            en: "Includes vital techniques such as Morote-gari, Kuchiki-taoshi, Kibisu-gaeshi, Uchi-mata-sukashi, and Ko-uchi-gaeshi."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "exam",
+          q: {
+            it: "Quale gruppo di Katame-waza comprende Juji-gatame, Ude-garami e Waki-gatame?",
+            en: "Which Katame-waza subgroup includes Juji-gatame, Ude-garami, and Waki-gatame?"
+          },
+          opts: {
+            it: ["Kansetsu-waza (leve articolari sul gomito)", "Shime-waza (strangolamenti)", "Osaekomi-waza (immobilizzazioni)", "Atemi-waza"],
+            en: ["Kansetsu-waza (elbow joint locks)", "Shime-waza (strangles/chokes)", "Osaekomi-waza (hold-downs)", "Atemi-waza"]
+          },
+          ans: 0,
+          exp: {
+            it: "Nel Judo sportivo le Kansetsu-waza sono consentite esclusivamente sull'articolazione del gomito.",
+            en: "In sport Judo, Kansetsu-waza are permitted exclusively on the elbow joint."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Regolamento IJF 2025-2028: qual è la grande novità reintrodotta nei punteggi di gara?",
+            en: "IJF Rules 2025-2028: what major scoring value was reintroduced in competition?"
+          },
+          opts: {
+            it: ["Il ritorno dello Yuko (per atterraggi sul fianco a 90° o Osaekomi da 5 a 9 secondi)", "L'abolizione dell'Ippon", "La vittoria con 2 Shido", "Il Golden Score da 30 secondi"],
+            en: ["The return of Yuko (for 90° side landings or 5–9 second Osaekomi)", "Abolition of Ippon", "Win by 2 Shido", "30-second Golden Score"]
+          },
+          ans: 0,
+          exp: {
+            it: "Dal 2025 l'IJF ha reintrodotto lo Yuko: atterraggio sul lato (90°) oppure Osaekomi da 5 a 9 secondi (10-19s Waza-ari, 20s Ippon).",
+            en: "Starting in 2025, the IJF reintroduced Yuko: landing on the side (90°) or 5–9s Osaekomi (10–19s Waza-ari, 20s Ippon)."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Regolamento IJF 2025-2028: cosa succede se un atleta esegue una presa a 'Bear Hug' (abbraccio al busto) senza prima avere una presa classica?",
+            en: "IJF Rules 2025-2028: what happens if an athlete executes a 'Bear Hug' without first establishing a classic grip?"
+          },
+          opts: {
+            it: ["Viene sanzionato con Shido (non più Hansoku-make diretto se non pericoloso)", "È sempre Ippon immediato", "È sempre Hansoku-make diretto", "Non viene mai fermato"],
+            en: ["Penalized with Shido (no longer direct Hansoku-make unless dangerous)", "Always immediate Ippon", "Always direct Hansoku-make", "Never stopped"]
+          },
+          ans: 0,
+          exp: {
+            it: "Le regole 2025-2028 hanno ammorbidito la sanzione per il Bear Hug senza presa previa trasformandola in Shido anziché squalifica diretta.",
+            en: "The 2025-2028 rules changed direct bear-hug without prior grip from direct disqualification to a Shido penalty."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Regolamento IJF 2025-2028: cosa prevede la norma sull'uso involontario della testa in difesa o attacco (Head Defense / Diving)?",
+            en: "IJF Rules 2025-2028: what is the rule regarding head defense vs intentional head diving?"
+          },
+          opts: {
+            it: ["Tori può usare la testa per completare/difendere senza rischi; l'immersione volontaria per evitare di cadere resta Hansoku-make", "La testa è sempre vietata in ogni situazione", "Vale Yuko per chi tocca con la testa", "Non esiste alcuna regola"],
+            en: ["Using the head safely in attack/defense is tolerated in senior/junior, while intentional head-diving to avoid landing remains Hansoku-make", "Head contact is always banned", "Scores Yuko for the defender", "No rule exists"]
+          },
+          ans: 0,
+          exp: {
+            it: "L'IJF distingue il contatto naturale in dinamica (soprattutto Senior/Junior) dal tuffo pericoloso sulla testa (Hansoku-make; nei Cadetti resta tutela rigorosa).",
+            en: "The IJF distinguishes natural dynamic contact (Senior/Junior) from dangerous head-diving (Hansoku-make; Cadets retain strict protection)."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Quanti secondi di Osaekomi (immobilizzazione valida) servono oggi per ottenere Ippon?",
+            en: "How many seconds of valid Osaekomi (hold-down) are required today to score Ippon?"
+          },
+          opts: {
+            it: ["20 secondi (10-19s Waza-ari, 5-9s Yuko)", "30 secondi", "15 secondi", "10 secondi"],
+            en: ["20 seconds (10–19s Waza-ari, 5–9s Yuko)", "30 seconds", "15 seconds", "10 seconds"]
+          },
+          ans: 0,
+          exp: {
+            it: "Con le regole IJF vigenti: 5-9 secondi = Yuko, 10-19 secondi = Waza-ari, 20 secondi = Ippon.",
+            en: "Under current IJF rules: 5–9 seconds = Yuko, 10–19 seconds = Waza-ari, 20 seconds = Ippon."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Cosa succede durante il Ne-waza se l'azione continua ininterrottamente fuori dall'area di combattimento dopo essere iniziata dentro?",
+            en: "What happens in Ne-waza if continuous action moves outside the contest area after starting inside?"
+          },
+          opts: {
+            it: ["L'arbitro lascia proseguire finché l'azione o l'immobilizzazione resta efficace", "Pronuncia subito Mate appena un piede esce", "Assegna Shido a entrambi", "Termina l'incontro"],
+            en: ["The referee lets it continue as long as the action or hold-down remains valid", "Calls Mate the instant a foot touches outside", "Gives Shido to both", "Ends the match"]
+          },
+          ans: 0,
+          exp: {
+            it: "Se l'azione di Ne-waza inizia validamente dentro l'area ed è continua, prosegue anche nella zona di sicurezza.",
+            en: "When Ne-waza begins validly inside and remains continuous, it continues into the safety area."
+          }
+        },
+        {
+          level: "dan_ijf",
+          type: "referee",
+          q: {
+            it: "Che cosa significa 'Sono-mama' pronunciato dall'arbitro durante un'immobilizzazione a terra?",
+            en: "What does 'Sono-mama' mean when called by the referee during a ground hold-down?"
+          },
+          opts: {
+            it: ["Non muovetevi! Congela la posizione (es. per sistemare la cintura) prima di riprendere con Yoshi", "Fine dell'incontro", "Vittoria per Ippon", "Alzatevi in piedi"],
+            en: ["Do not move! Freezes the position (e.g., to adjust the belt) before resuming with Yoshi", "End of the match", "Win by Ippon", "Stand up"]
+          },
+          ans: 0,
+          exp: {
+            it: "Sono-mama ('così come siete') ferma i contendenti mantenendo la presa intatta, poi 'Yoshi' riavvia azione e cronometro.",
+            en: "Sono-mama ('as you are') freezes both athletes in place, and 'Yoshi' resumes action and clock."
+          }
+        }
+      ];
+
+      var I18N = {
+        it: {
+          settingsBtn: "Dojo",
+          editionBadgeText: "Cat in Black Edition",
+          catHeroTag: "Hero: Cat in Black • Cintura Nera",
+          heroTitle: "Olimpic Dojo Quest",
+          heroSubtitle: "Corri, salta e padroneggia il programma del Gokyo e il regolamento IJF insieme a <strong>Cat in Black</strong>!",
+          lblStreak: "Giorni",
+          lblRank: "Grado",
+          athletePlaceholder: "Inserisci il nome dell'atleta...",
+          xpNext: "Prossimo: {xp} XP",
+          xpMax: "Grado Supremo del Dojo!",
+          step1Title: "1. Scegli il tuo Livello d'Esame (Gokyo & Dan)",
+          step1Hint: "6 Livelli Disponibili",
+          step2Title: "2. Avvia una Sfida con Cat in Black",
+          step2Hint: "Arena dedicata a tutto schermo",
+          mParkourBadge: "CAT IN BLACK • 6 STAGE",
+          mParkourTitle: "Dojo Parkour & Jump",
+          mParkourDesc: "Guida <strong>Cat in Black</strong> tra <strong>6 percorsi puri</strong> senza quiz: schiva le <strong>Bilance</strong>, indossa la <strong>Sudorina</strong>, lancia il <strong>Nastro per dita</strong>, salta le <strong>Kettlebell</strong> e raggiungi il <strong>Portale Torii</strong>!",
+          btnStartParkour: "▶ Gioca Subito",
+          mExamBadge: "ESAME",
+          mExamTitle: "Esame del Gokyo",
+          mExamDesc: "10 domande mirate sul programma del livello scelto con spiegazione tecnica del Maestro e voto finale.",
+          btnStartExam: "▶ Inizia Esame",
+          mRefBadge: "IJF 2025-28",
+          mRefTitle: "Arbitro IJF & Regole",
+          mRefDesc: "Mettiti alla prova su Yuko, Waza-ari, Ippon, penalità Shido e situazioni reali di gara secondo le regole IJF.",
+          btnStartReferee: "▶ Sfida Arbitraggio",
+          mSpeedBadge: "60 SECONDI",
+          mSpeedTitle: "Speed Combo 60s",
+          mSpeedDesc: "Rispondi più velocemente possibile in 60 secondi accumulando moltiplicatori Combo su tecniche e terminologia!",
+          btnStartSpeed: "▶ Sfida Lampo",
+          coachShareHint: "Hai completato un allenamento con Cat in Black? Invia il riepilogo al Maestro su WhatsApp!",
+          btnOpenSummary: "📲 Riepilogo & WhatsApp Coach",
+          backDojo: "Torna al Dojo",
+          pkCourseLabel: "Percorso Cat in Black",
+          pkRollBtn: "🌀 CAPOVOLTA (Giù/S)",
+          pkTapeBtn: "🩹 LANCIA NASTRO (F/X)",
+          pkJumpBtn: "⬆️ SALTA / 2X (Spazio)",
+          pkNextStage: "▶ Prossimo Livello",
+          pkRetryStage: "↻ Ripeti Stage",
+          pkSummaryStage: "📊 Scheda Riepilogo",
+          pkStageClearBadge: "PORTALE TORII RAGGIUNTO!",
+          pkAllClearTitle: "Cat in Black: Tutti i 6 Stage Completati!",
+          pkStageFailBadge: "ENERGIA ESAURITA",
+          pkStageFailTitle: "Riprova il Percorso!",
+          pkTimeUpTitle: "Tempo Scaduto!",
+          qzCorrect: "✅ Ippon! Risposta esatta (+{xp} XP)",
+          qzTimeout: "⏱️ Tempo scaduto! Nota del Maestro:",
+          qzWrong: "💡 Nota tecnica del Maestro:",
+          qzNext: "Continua →",
+          qzFinish: "Vedi Riepilogo Finale →",
+          pkPopRope: "SLANCIO FELINO! +20 pt",
+          pkPopMat: "SUPER BALZO!",
+          pkPopCone: "Cinesino toccato! -1 Scudo",
+          pkPopKettle: "Kettlebell pesante! -1 Scudo",
+          pkPopScaleHit: "La Bilancia ti ha colpito! -1 Scudo",
+          pkPopScaleStomp: "BILANCIA SCHIACCIATA! +{pts} pt",
+          pkPopScaleKo: "BILANCIA BLOCCATA DAL NASTRO! +{pts} pt",
+          pkPopScaleSmash: "SUDORINA SMASH! +{pts} pt",
+          pkPopSauna: "🧥 SUDORINA ATTIVA! Scudo anti-bilancia",
+          pkPopTapePick: "🩹 NASTRO PER DITA +2!",
+          pkPopNearMiss: "⚡ SFIORATO! +{pts} pt",
+          pkPopBar: "Tunnel basso! Usa Capovolta Ukemi",
+          pkPopBall: "Palla medica! Salta o rotola",
+          pkPopBelt: "CINTURA +25 pt!",
+          pkPopEmblem: "KANJI ORO +40 pt!",
+          pkPopShield: "SCUDO EXTRA +1 🛡️!",
+          sumPassHead: "Prova superata con onore!",
+          sumStudyHead: "Continua ad allenarti sul tatami!",
+          sumSub: "Risultato registrato per {dojo}.",
+          sumScoreLbl: "Punti / Voto",
+          sumAccLbl: "Precisione",
+          sumLevelLbl: "Livello",
+          sumWaLabel: "Messaggio pronto per il Maestro (WhatsApp):",
+          btnCopyWa: "📋 Copia per WhatsApp",
+          copiedWa: "✅ Copiato!",
+          btnPlayAgain: "↻ Rigioca",
+          btnSummaryBack: "← Torna al Dojo",
+          setTitle: "Personalizza il Dojo",
+          setDojoLbl: "Nome Società / Dojo",
+          setResetBtn: "Azzera Progressi",
+          setSaveBtn: "Salva e Chiudi",
+          waHeader: "🐈‍⬛ *Olimpic Dojo Quest — Cat in Black Edition*",
+          waDojo: "🏫 Dojo",
+          waAthlete: "👤 Atleta",
+          waMode: "🎮 Sfida",
+          waLevel: "🥋 Livello",
+          waResult: "⭐ Risultato",
+          waRank: "🏆 Grado"
+        },
+        en: {
+          settingsBtn: "Dojo",
+          editionBadgeText: "Cat in Black Edition",
+          catHeroTag: "Hero: Cat in Black • Black Belt",
+          heroTitle: "Olimpic Dojo Quest",
+          heroSubtitle: "Run, jump, and master the Gokyo syllabus and IJF rules together with <strong>Cat in Black</strong>!",
+          lblStreak: "Days",
+          lblRank: "Rank",
+          athletePlaceholder: "Enter athlete name...",
+          xpNext: "Next: {xp} XP",
+          xpMax: "Supreme Dojo Rank!",
+          step1Title: "1. Choose Your Exam Level (Gokyo & Dan)",
+          step1Hint: "6 Levels Available",
+          step2Title: "2. Launch a Challenge with Cat in Black",
+          step2Hint: "Dedicated full-screen arena",
+          mParkourBadge: "CAT IN BLACK • 6 STAGES",
+          mParkourTitle: "Dojo Parkour & Jump",
+          mParkourDesc: "Guide <strong>Cat in Black</strong> through <strong>6 pure action stages</strong> with zero quizzes: dodge <strong>Scales</strong>, wear the <strong>Sauna Suit</strong>, throw <strong>Finger Tape</strong>, leap over <strong>Kettlebells</strong> &amp; reach the <strong>Torii Gate</strong>!",
+          btnStartParkour: "▶ Play Now",
+          mExamBadge: "EXAM",
+          mExamTitle: "Gokyo Belt Exam",
+          mExamDesc: "10 targeted questions on your selected level syllabus with Coach feedback and final grade.",
+          btnStartExam: "▶ Start Exam",
+          mRefBadge: "IJF 2025-28",
+          mRefTitle: "IJF Referee & Rules",
+          mRefDesc: "Test your knowledge on Yuko, Waza-ari, Ippon, Shido penalties, and match scenarios under IJF rules.",
+          btnStartReferee: "▶ Referee Challenge",
+          mSpeedBadge: "60 SECONDS",
+          mSpeedTitle: "Speed Combo 60s",
+          mSpeedDesc: "Answer as fast as possible in 60 seconds while building Combo multipliers on techniques and terminology!",
+          btnStartSpeed: "▶ Blitz Challenge",
+          coachShareHint: "Finished training with Cat in Black? Send your summary to your Coach on WhatsApp!",
+          btnOpenSummary: "📲 Summary & Coach WhatsApp",
+          backDojo: "Back to Dojo",
+          pkCourseLabel: "Cat in Black Course",
+          pkRollBtn: "🌀 UKEMI ROLL (Down/S)",
+          pkTapeBtn: "🩹 THROW TAPE (F/X)",
+          pkJumpBtn: "⬆️ JUMP / 2X (Space)",
+          pkNextStage: "▶ Next Stage",
+          pkRetryStage: "↻ Retry Stage",
+          pkSummaryStage: "📊 Summary Card",
+          pkStageClearBadge: "TORII GATE REACHED!",
+          pkAllClearTitle: "Cat in Black: All 6 Stages Cleared!",
+          pkStageFailBadge: "SHIELDS DEPLETED",
+          pkStageFailTitle: "Try the Course Again!",
+          pkTimeUpTitle: "Time Expired!",
+          qzCorrect: "✅ Ippon! Correct answer (+{xp} XP)",
+          qzTimeout: "⏱️ Time is up! Coach Note:",
+          qzWrong: "💡 Coach Technical Note:",
+          qzNext: "Continue →",
+          qzFinish: "View Final Summary →",
+          pkPopRope: "FELINE LEAP! +20 pts",
+          pkPopMat: "SUPER BOUNCE!",
+          pkPopCone: "Hit agility cone! -1 Shield",
+          pkPopKettle: "Heavy kettlebell! -1 Shield",
+          pkPopScaleHit: "Scale hit Cat in Black! -1 Shield",
+          pkPopScaleStomp: "SCALE STOMPED! +{pts} pts",
+          pkPopScaleKo: "SCALE TAPPED WITH TAPE! +{pts} pts",
+          pkPopScaleSmash: "SAUNA SUIT SMASH! +{pts} pts",
+          pkPopSauna: "🧥 SAUNA SUIT ON! Scale shield active",
+          pkPopTapePick: "🩹 FINGER TAPE +2!",
+          pkPopNearMiss: "⚡ NEAR MISS! +{pts} pts",
+          pkPopBar: "Low tunnel! Use Ukemi Roll",
+          pkPopBall: "Medicine ball! Jump or roll",
+          pkPopBelt: "BELT +25 pts!",
+          pkPopEmblem: "GOLD KANJI +40 pts!",
+          pkPopShield: "EXTRA SHIELD +1 🛡️!",
+          sumPassHead: "Exam passed with honor!",
+          sumStudyHead: "Keep training on the tatami!",
+          sumSub: "Result recorded for {dojo}.",
+          sumScoreLbl: "Points / Grade",
+          sumAccLbl: "Accuracy",
+          sumLevelLbl: "Level",
+          sumWaLabel: "Ready-to-send message for your Coach (WhatsApp):",
+          btnCopyWa: "📋 Copy for WhatsApp",
+          copiedWa: "✅ Copied!",
+          btnPlayAgain: "↻ Play Again",
+          btnSummaryBack: "← Back to Dojo",
+          setTitle: "Customize Dojo",
+          setDojoLbl: "Club / Dojo Name",
+          setResetBtn: "Reset Progress",
+          setSaveBtn: "Save & Close",
+          waHeader: "🐈‍⬛ *Olimpic Dojo Quest — Cat in Black Edition*",
+          waDojo: "🏫 Dojo",
+          waAthlete: "👤 Athlete",
+          waMode: "🎮 Challenge",
+          waLevel: "🥋 Level",
+          waResult: "⭐ Result",
+          waRank: "🏆 Rank"
+        }
+      };
+
+      function tr(key, vars) {
+        var pack = I18N[state.lang] || I18N.it;
+        var str = pack[key] || I18N.it[key] || key;
+        if (vars) {
+          for (var k in vars) {
+            if (Object.prototype.hasOwnProperty.call(vars, k)) {
+              str = str.replace("{" + k + "}", vars[k]);
+            }
+          }
+        }
+        return str;
+      }
+
+      function loc(obj) {
+        if (!obj) return "";
+        if (typeof obj === "string") return obj;
+        return obj[state.lang] || obj.it || "";
+      }
+
+      // Sintesi audio sicura con Web Audio API (nessun file esterno)
+      var SoundFX = {
+        ctx: null,
+        tone: function (freq, dur, type, vol, delay) {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!this.ctx) this.ctx = new AC();
+            if (this.ctx.state === "suspended") this.ctx.resume();
+            var t = this.ctx.currentTime + (delay || 0);
+            var osc = this.ctx.createOscillator();
+            var g = this.ctx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol || 0.1, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } catch (e) {
+            // Audio fallback silently ignored if blocked
+          }
+        },
+        click: function () { this.tone(420, 0.07, "sine", 0.08, 0); },
+        jump: function () { this.tone(320, 0.12, "triangle", 0.1, 0); this.tone(480, 0.12, "triangle", 0.1, 0.05); },
+        doubleJump: function () { this.tone(520, 0.12, "triangle", 0.11, 0); this.tone(720, 0.14, "triangle", 0.11, 0.06); },
+        coin: function () { this.tone(660, 0.1, "sine", 0.11, 0); this.tone(880, 0.16, "sine", 0.11, 0.07); },
+        hit: function () { this.tone(180, 0.22, "sawtooth", 0.09, 0); },
+        win: function () {
+          this.tone(523.25, 0.13, "triangle", 0.12, 0);
+          this.tone(659.25, 0.13, "triangle", 0.12, 0.09);
+          this.tone(783.99, 0.24, "triangle", 0.14, 0.18);
+        }
+      };
+
+      var dom = {
+        viewHome: document.getElementById("view-home"),
+        viewArena: document.getElementById("view-arena"),
+        subParkour: document.getElementById("subview-parkour"),
+        subQuiz: document.getElementById("subview-quiz"),
+        subSummary: document.getElementById("subview-summary"),
+        headerDojoName: document.getElementById("headerDojoName"),
+        editionBadgeText: document.getElementById("editionBadgeText"),
+        catHeroTag: document.getElementById("catHeroTag"),
+        heroTitle: document.getElementById("heroTitle"),
+        heroSubtitle: document.getElementById("heroSubtitle"),
+        homeStreakVal: document.getElementById("homeStreakVal"),
+        lblStreak: document.getElementById("lblStreak"),
+        homeXpVal: document.getElementById("homeXpVal"),
+        arenaXpVal: document.getElementById("arenaXpVal"),
+        settingsBtnText: document.getElementById("settingsBtnText"),
+        athleteNameInput: document.getElementById("athleteNameInput"),
+        lblRank: document.getElementById("lblRank"),
+        rankTitleText: document.getElementById("rankTitleText"),
+        xpNextText: document.getElementById("xpNextText"),
+        xpProgressBar: document.getElementById("xpProgressBar"),
+        step1Title: document.getElementById("step1Title"),
+        step1Hint: document.getElementById("step1Hint"),
+        levelGrid: document.getElementById("levelGrid"),
+        step2Title: document.getElementById("step2Title"),
+        step2Hint: document.getElementById("step2Hint"),
+        mParkourBadge: document.getElementById("mParkourBadge"),
+        mParkourTitle: document.getElementById("mParkourTitle"),
+        mParkourDesc: document.getElementById("mParkourDesc"),
+        btnStartParkour: document.getElementById("btnStartParkour"),
+        mExamBadge: document.getElementById("mExamBadge"),
+        mExamTitle: document.getElementById("mExamTitle"),
+        mExamDesc: document.getElementById("mExamDesc"),
+        btnStartExam: document.getElementById("btnStartExam"),
+        mRefBadge: document.getElementById("mRefBadge"),
+        mRefTitle: document.getElementById("mRefTitle"),
+        mRefDesc: document.getElementById("mRefDesc"),
+        btnStartReferee: document.getElementById("btnStartReferee"),
+        mSpeedBadge: document.getElementById("mSpeedBadge"),
+        mSpeedTitle: document.getElementById("mSpeedTitle"),
+        mSpeedDesc: document.getElementById("mSpeedDesc"),
+        btnStartSpeed: document.getElementById("btnStartSpeed"),
+        coachShareHint: document.getElementById("coachShareHint"),
+        btnOpenSummary: document.getElementById("btnOpenSummary"),
+        backDojoLabel: document.getElementById("backDojoLabel"),
+        arenaModeTitle: document.getElementById("arenaModeTitle"),
+        langItHome: document.getElementById("langItHome"),
+        langEnHome: document.getElementById("langEnHome"),
+        langItArena: document.getElementById("langItArena"),
+        langEnArena: document.getElementById("langEnArena"),
+        // Parkour DOM
+        pkShields: document.getElementById("pkShields"),
+        pkStageBadge: document.getElementById("pkStageBadge"),
+        pkComboBadge: document.getElementById("pkComboBadge"),
+        pkTapeAmmo: document.getElementById("pkTapeAmmo"),
+        pkSaunaBadge: document.getElementById("pkSaunaBadge"),
+        pkSaunaSec: document.getElementById("pkSaunaSec"),
+        pkEmblems: document.getElementById("pkEmblems"),
+        pkScore: document.getElementById("pkScore"),
+        pkTimer: document.getElementById("pkTimer"),
+        pkCourseLabel: document.getElementById("pkCourseLabel"),
+        pkProgressPct: document.getElementById("pkProgressPct"),
+        pkProgressFill: document.getElementById("pkProgressFill"),
+        pkProgressHero: document.getElementById("pkProgressHero"),
+        parkourCanvas: document.getElementById("parkourCanvas"),
+        pkStageOverlay: document.getElementById("pkStageOverlay"),
+        pkOverlayEmoji: document.getElementById("pkOverlayEmoji"),
+        pkOverlayBadge: document.getElementById("pkOverlayBadge"),
+        pkOverlayTitle: document.getElementById("pkOverlayTitle"),
+        pkOverlayStats: document.getElementById("pkOverlayStats"),
+        pkNextStageBtn: document.getElementById("pkNextStageBtn"),
+        pkRetryStageBtn: document.getElementById("pkRetryStageBtn"),
+        pkRollBtn: document.getElementById("pkRollBtn"),
+        pkTapeBtn: document.getElementById("pkTapeBtn"),
+        pkJumpBtn: document.getElementById("pkJumpBtn"),
+        // Quiz DOM
+        qzProgressBadge: document.getElementById("qzProgressBadge"),
+        qzLevelTag: document.getElementById("qzLevelTag"),
+        qzComboPill: document.getElementById("qzComboPill"),
+        qzScoreVal: document.getElementById("qzScoreVal"),
+        qzTimerPill: document.getElementById("qzTimerPill"),
+        qzTimerVal: document.getElementById("qzTimerVal"),
+        qzQuestionText: document.getElementById("qzQuestionText"),
+        qzOptionsGrid: document.getElementById("qzOptionsGrid"),
+        qzFeedbackBox: document.getElementById("qzFeedbackBox"),
+        qzFeedbackTitle: document.getElementById("qzFeedbackTitle"),
+        qzFeedbackDesc: document.getElementById("qzFeedbackDesc"),
+        qzNextBtn: document.getElementById("qzNextBtn"),
+        // Summary DOM
+        sumEmoji: document.getElementById("sumEmoji"),
+        sumHeadline: document.getElementById("sumHeadline"),
+        sumSubtext: document.getElementById("sumSubtext"),
+        sumScoreLbl: document.getElementById("sumScoreLbl"),
+        sumScoreVal: document.getElementById("sumScoreVal"),
+        sumAccLbl: document.getElementById("sumAccLbl"),
+        sumAccVal: document.getElementById("sumAccVal"),
+        sumLevelLbl: document.getElementById("sumLevelLbl"),
+        sumLevelVal: document.getElementById("sumLevelVal"),
+        sumWaLabel: document.getElementById("sumWaLabel"),
+        btnCopyWa: document.getElementById("btnCopyWa"),
+        waMessageBox: document.getElementById("waMessageBox"),
+        btnPlayAgain: document.getElementById("btnPlayAgain"),
+        btnSummaryBack: document.getElementById("btnSummaryBack"),
+        // Settings DOM
+        settingsModal: document.getElementById("settingsModal"),
+        setTitle: document.getElementById("setTitle"),
+        setDojoLbl: document.getElementById("setDojoLbl"),
+        dojoNameInput: document.getElementById("dojoNameInput"),
+        setResetBtn: document.getElementById("setResetBtn"),
+        setSaveBtn: document.getElementById("setSaveBtn")
+      };
+
+      var activeSession = null; // 'parkour' | 'exam' | 'referee' | 'speed' | 'summary'
+      var lastMode = "parkour";
+      var pkRafHandle = null;
+      var pkTimerHandle = null;
+      var qzTimerHandle = null;
+
+      function getRankInfo(xp) {
+        var ranks = [
+          { min: 0, it: "Allievo Dojo", en: "Dojo Apprentice" },
+          { min: 250, it: "Sempai Gokyo", en: "Gokyo Sempai" },
+          { min: 650, it: "Agonista Tatami", en: "Tatami Competitor" },
+          { min: 1200, it: "Maestro Kodokan", en: "Kodokan Master" }
+        ];
+        var idx = 0;
+        for (var i = 0; i < ranks.length; i++) {
+          if (xp >= ranks[i].min) idx = i;
+        }
+        return {
+          current: ranks[idx],
+          next: ranks[idx + 1] || null
+        };
+      }
+
+      function getSelectedLevelObj() {
+        for (var i = 0; i < LEVELS.length; i++) {
+          if (LEVELS[i].id === state.selectedLevel) return LEVELS[i];
+        }
+        return LEVELS[0];
+      }
+
+      function updateStreakIfNeeded() {
+        try {
+          var today = new Date().toISOString().slice(0, 10);
+          if (!state.lastPlayDate) {
+            state.lastPlayDate = today;
+            state.streak = Math.max(1, state.streak || 1);
+            saveState();
+          } else if (state.lastPlayDate !== today) {
+            state.lastPlayDate = today;
+            state.streak = (state.streak || 1) + 1;
+            saveState();
+          }
+        } catch (e) {
+          // Ignore date error
+        }
+      }
+
+      function renderLanguageButtons() {
+        var isIt = state.lang === "it";
+        var activeCls = "px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer bg-sky-600 text-white shadow-xs";
+        var inactiveCls = "px-2.5 py-1 rounded-lg text-xs font-black transition cursor-pointer text-slate-600 hover:text-slate-900";
+        dom.langItHome.className = isIt ? activeCls : inactiveCls;
+        dom.langEnHome.className = !isIt ? activeCls : inactiveCls;
+
+        var activeArenaCls = "px-2 py-1 rounded-lg text-[11px] font-black cursor-pointer bg-sky-600 text-white";
+        var inactiveArenaCls = "px-2 py-1 rounded-lg text-[11px] font-black cursor-pointer text-slate-600";
+        dom.langItArena.className = isIt ? activeArenaCls : inactiveArenaCls;
+        dom.langEnArena.className = !isIt ? activeArenaCls : inactiveArenaCls;
+      }
+
+      function renderHomeUI() {
+        renderLanguageButtons();
+        dom.headerDojoName.textContent = state.dojoName || "APD Olimpic Torre del Greco";
+        dom.editionBadgeText.textContent = tr("editionBadgeText");
+        dom.catHeroTag.textContent = tr("catHeroTag");
+        dom.heroTitle.textContent = tr("heroTitle");
+        dom.heroSubtitle.innerHTML = tr("heroSubtitle");
+        dom.homeStreakVal.textContent = state.streak || 1;
+        dom.lblStreak.textContent = tr("lblStreak");
+        dom.homeXpVal.textContent = state.xp || 0;
+        dom.arenaXpVal.textContent = state.xp || 0;
+        dom.settingsBtnText.textContent = tr("settingsBtn");
+        dom.athleteNameInput.placeholder = tr("athletePlaceholder");
+        dom.athleteNameInput.value = state.athleteName || "";
+
+        var rInfo = getRankInfo(state.xp || 0);
+        dom.lblRank.textContent = tr("lblRank");
+        dom.rankTitleText.textContent = loc(rInfo.current);
+        if (rInfo.next) {
+          dom.xpNextText.textContent = tr("xpNext", { xp: rInfo.next.min });
+          var span = rInfo.next.min - rInfo.current.min;
+          var pct = Math.min(100, Math.max(8, Math.round(((state.xp - rInfo.current.min) / span) * 100)));
+          dom.xpProgressBar.style.width = pct + "%";
+        } else {
+          dom.xpNextText.textContent = tr("xpMax");
+          dom.xpProgressBar.style.width = "100%";
+        }
+
+        dom.step1Title.textContent = tr("step1Title");
+        dom.step1Hint.textContent = tr("step1Hint");
+        dom.step2Title.textContent = tr("step2Title");
+        dom.step2Hint.textContent = tr("step2Hint");
+
+        dom.mParkourBadge.textContent = tr("mParkourBadge");
+        dom.mParkourTitle.textContent = tr("mParkourTitle");
+        dom.mParkourDesc.innerHTML = tr("mParkourDesc");
+        dom.btnStartParkour.textContent = tr("btnStartParkour");
+
+        dom.mExamBadge.textContent = tr("mExamBadge");
+        dom.mExamTitle.textContent = tr("mExamTitle");
+        dom.mExamDesc.textContent = tr("mExamDesc");
+        dom.btnStartExam.textContent = tr("btnStartExam");
+
+        dom.mRefBadge.textContent = tr("mRefBadge");
+        dom.mRefTitle.textContent = tr("mRefTitle");
+        dom.mRefDesc.textContent = tr("mRefDesc");
+        dom.btnStartReferee.textContent = tr("btnStartReferee");
+
+        dom.mSpeedBadge.textContent = tr("mSpeedBadge");
+        dom.mSpeedTitle.textContent = tr("mSpeedTitle");
+        dom.mSpeedDesc.textContent = tr("mSpeedDesc");
+        dom.btnStartSpeed.textContent = tr("btnStartSpeed");
+
+        dom.coachShareHint.textContent = tr("coachShareHint");
+        dom.btnOpenSummary.textContent = tr("btnOpenSummary");
+        dom.backDojoLabel.textContent = tr("backDojo");
+        dom.pkCourseLabel.textContent = tr("pkCourseLabel");
+        dom.pkRollBtn.textContent = tr("pkRollBtn");
+        dom.pkTapeBtn.textContent = tr("pkTapeBtn");
+        dom.pkJumpBtn.textContent = tr("pkJumpBtn");
+        dom.pkRetryStageBtn.textContent = tr("pkRetryStage");
+
+        renderLevelCards();
+      }
+
+      function renderLevelCards() {
+        dom.levelGrid.innerHTML = "";
+        for (var i = 0; i < LEVELS.length; i++) {
+          var lv = LEVELS[i];
+          var selected = lv.id === state.selectedLevel;
+          var stars = state.levelStars[lv.id] || 0;
+          var starIcons = (stars >= 1 ? "⭐" : "☆") + (stars >= 2 ? "⭐" : "☆") + (stars >= 3 ? "⭐" : "☆");
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("data-lvl", lv.id);
+          btn.onclick = (function (levelId) {
+            return function () {
+              window.DojoApp.selectLevel(levelId);
+            };
+          })(lv.id);
+
+          btn.className = selected
+            ? "text-left p-4 rounded-2xl border-2 border-sky-600 border-b-4 bg-sky-50/90 shadow-xs transition cursor-pointer"
+            : "text-left p-4 rounded-2xl border-2 border-slate-200 border-b-4 bg-white hover:border-sky-300 transition cursor-pointer";
+
+          btn.innerHTML =
+            '<div class="flex items-center justify-between gap-2 mb-1.5">' +
+              '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-100 text-slate-800 border border-slate-300">' +
+                '<span class="w-3 h-3 rounded-full inline-block" style="background:' + lv.beltColor + '; border:1.5px solid ' + lv.beltBorder + ';"></span>' +
+                loc(lv.belt) +
+              "</span>" +
+              '<span class="text-xs font-black">' + starIcons + "</span>" +
+            "</div>" +
+            '<div class="font-black text-base text-slate-900">' + loc(lv.title) + "</div>" +
+            '<p class="text-[11px] font-bold text-slate-500 mt-1 line-clamp-2">' + lv.techniques + "</p>";
+
+          dom.levelGrid.appendChild(btn);
+        }
+      }
+
+      function stopAllLoops() {
+        if (pkRafHandle) cancelAnimationFrame(pkRafHandle);
+        if (pkTimerHandle) clearInterval(pkTimerHandle);
+        if (qzTimerHandle) clearInterval(qzTimerHandle);
+        pkRafHandle = null;
+        pkTimerHandle = null;
+        qzTimerHandle = null;
+      }
+
+      function showArena(subviewName, titleText) {
+        dom.viewHome.style.display = "none";
+        dom.viewArena.style.display = subviewName === "parkour" ? "flex" : "block";
+        dom.viewArena.classList.toggle("is-parkour-mode", subviewName === "parkour");
+        document.body.classList.toggle("arena-lock-viewport", subviewName === "parkour");
+        dom.arenaModeTitle.textContent = titleText;
+        dom.arenaXpVal.textContent = state.xp || 0;
+
+        dom.subParkour.classList.toggle("hidden", subviewName !== "parkour");
+        dom.subQuiz.classList.toggle("hidden", subviewName !== "quiz");
+        dom.subSummary.classList.toggle("hidden", subviewName !== "summary");
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      function backToHome() {
+        stopAllLoops();
+        activeSession = null;
+        dom.viewArena.classList.remove("is-parkour-mode");
+        document.body.classList.remove("arena-lock-viewport");
+        dom.viewArena.style.display = "none";
+        dom.viewHome.style.display = "block";
+        renderHomeUI();
+      }
+
+      function shutdownGame() {
+        if (pk) pk.running = false;
+        stopAllLoops();
+        activeSession = null;
+        if (SoundFX.ctx) {
+          try {
+            if (typeof SoundFX.ctx.close === "function" && SoundFX.ctx.state !== "closed") {
+              SoundFX.ctx.close().catch(function () {});
+            }
+          } catch (e) {}
+          SoundFX.ctx = null;
+        }
+      }
+
+      function resizeParkourCanvas() {
+        if (!dom.parkourCanvas) return;
+        var rect = dom.parkourCanvas.getBoundingClientRect();
+        if (!rect || rect.width < 60 || rect.height < 60) return;
+        var minLogicalH = 270;
+        var scale = rect.height < minLogicalH ? (minLogicalH / rect.height) : 1;
+        dom.parkourCanvas.width = Math.max(320, Math.floor(rect.width * scale));
+        dom.parkourCanvas.height = Math.max(minLogicalH, Math.floor(rect.height * scale));
+        if (pk) {
+          pk.groundY = dom.parkourCanvas.height - 46;
+          var standingH = pk.hero.rollTimer > 0 ? 26 : 44;
+          if (pk.hero.grounded || pk.hero.y + standingH > pk.groundY) {
+            pk.hero.y = pk.groundY - standingH;
+          }
+        }
+      }
+
+      // =====================================================================
+      // MODE 1: DOJO PARKOUR & JUMP (PURE ACTION, 6 STAGES, CAT IN BLACK)
+      // =====================================================================
+      var PARKOUR_STAGES = [
+        {
+          id: 0,
+          name: { it: "Stage 1 • Dai Ikkyo", en: "Stage 1 • Dai Ikkyo" },
+          speed: 255,
+          length: 2450,
+          time: 75,
+          skyTop: "#E0F2FE",
+          skyBottom: "#F0F9FF",
+          pattern: ["cone", "tape", "scale", "mat", "sauna", "kettle", "bar", "emblem", "scale", "belt", "mat"]
+        },
+        {
+          id: 1,
+          name: { it: "Stage 2 • Dai Nikyo", en: "Stage 2 • Dai Nikyo" },
+          speed: 285,
+          length: 2800,
+          time: 75,
+          skyTop: "#DBEAFE",
+          skyBottom: "#EFF6FF",
+          pattern: ["kettle", "rope", "tape", "scale", "doubleCone", "sauna", "bar", "emblem", "scale", "mat", "rope"]
+        },
+        {
+          id: 2,
+          name: { it: "Stage 3 • Dai Sankyo", en: "Stage 3 • Dai Sankyo" },
+          speed: 310,
+          length: 3150,
+          time: 80,
+          skyTop: "#CCFBF1",
+          skyBottom: "#F0FDFA",
+          pattern: ["mat", "scale", "plat", "tape", "kettle", "sauna", "rope", "bar", "shield", "scale", "emblem"]
+        },
+        {
+          id: 3,
+          name: { it: "Stage 4 • Dai Yonkyo", en: "Stage 4 • Dai Yonkyo" },
+          speed: 335,
+          length: 3500,
+          time: 80,
+          skyTop: "#E0E7FF",
+          skyBottom: "#EEF2FF",
+          pattern: ["rope", "scale", "tape", "kettle", "bar", "sauna", "doubleCone", "plat", "scale", "mat", "emblem"]
+        },
+        {
+          id: 4,
+          name: { it: "Stage 5 • Dai Gokyo", en: "Stage 5 • Dai Gokyo" },
+          speed: 360,
+          length: 3850,
+          time: 85,
+          skyTop: "#FEF3C7",
+          skyBottom: "#FFFBEB",
+          pattern: ["ball", "scale", "tape", "kettle", "sauna", "mat", "bar", "rope", "scale", "shield", "emblem"]
+        },
+        {
+          id: 5,
+          name: { it: "Stage 6 • Kodokan Dan Gauntlet", en: "Stage 6 • Kodokan Dan Gauntlet" },
+          speed: 390,
+          length: 4250,
+          time: 90,
+          skyTop: "#BAE6FD",
+          skyBottom: "#F0F9FF",
+          pattern: ["scale", "tape", "kettle", "rope", "sauna", "ball", "bar", "emblem", "scale", "plat", "shield", "emblem"]
+        }
+      ];
+
+      var pk = null;
+
+      function getStageIndexFromSelectedLevel() {
+        for (var i = 0; i < LEVELS.length; i++) {
+          if (LEVELS[i].id === state.selectedLevel) return i;
+        }
+        return 0;
+      }
+
+      function updateStageButtonsUI(stageIdx) {
+        var btns = document.querySelectorAll(".pk-stage-btn");
+        for (var i = 0; i < btns.length; i++) {
+          var idx = parseInt(btns[i].getAttribute("data-pkstage"), 10);
+          if (idx === stageIdx) {
+            btns[i].className = "pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-sky-600 border-sky-800 text-white";
+          } else {
+            btns[i].className = "pk-stage-btn btn-3d py-1.5 px-2 text-[11px] font-black bg-slate-100 border-slate-300 text-slate-800";
+          }
+        }
+      }
+
+      function buildStageEntities(stageCfg) {
+        var list = [];
+        var cursorX = 520;
+        var idx = 0;
+        while (cursorX < stageCfg.length - 380) {
+          var token = stageCfg.pattern[idx % stageCfg.pattern.length];
+          idx++;
+          if (token === "cone") {
+            list.push({ kind: "cone", x: cursorX, w: 30, h: 36, passed: false, nearChecked: false });
+            cursorX += 260;
+          } else if (token === "doubleCone") {
+            list.push({ kind: "cone", x: cursorX, w: 30, h: 36, passed: false, nearChecked: false });
+            list.push({ kind: "cone", x: cursorX + 46, w: 30, h: 36, passed: false, nearChecked: false });
+            cursorX += 315;
+          } else if (token === "kettle") {
+            list.push({ kind: "kettle", x: cursorX, w: 36, h: 38, passed: false, nearChecked: false });
+            cursorX += 275;
+          } else if (token === "scale") {
+            list.push({
+              kind: "scale",
+              x: cursorX,
+              startX: cursorX,
+              w: 44,
+              h: 32,
+              patrolRange: 48,
+              patrolSpeed: 68,
+              dir: -1,
+              weightLabel: (1.2 + (idx % 4) * 0.4).toFixed(1) + "kg",
+              defeated: false,
+              passed: false,
+              nearChecked: false
+            });
+            cursorX += 315;
+          } else if (token === "tape") {
+            list.push({ kind: "tape", x: cursorX, yOff: 58, r: 16, collected: false });
+            cursorX += 210;
+          } else if (token === "sauna") {
+            list.push({ kind: "sauna", x: cursorX, yOff: 64, r: 17, collected: false });
+            cursorX += 225;
+          } else if (token === "mat") {
+            list.push({ kind: "mat", x: cursorX, w: 72, h: 24, passed: false });
+            list.push({ kind: "emblem", x: cursorX + 95, yOff: 135, r: 16, collected: false });
+            cursorX += 295;
+          } else if (token === "bar") {
+            list.push({ kind: "bar", x: cursorX, w: 88, h: 20, clearance: 34, passed: false });
+            list.push({ kind: "belt", x: cursorX + 30, yOff: 16, r: 15, collected: false });
+            cursorX += 295;
+          } else if (token === "rope") {
+            list.push({ kind: "rope", x: cursorX, len: 135, grabbed: false });
+            list.push({ kind: "belt", x: cursorX + 85, yOff: 120, r: 15, collected: false });
+            cursorX += 315;
+          } else if (token === "plat") {
+            list.push({ kind: "plat", x: cursorX, w: 115, h: 18, baseYOff: 82, amp: 24, phase: idx });
+            list.push({ kind: "emblem", x: cursorX + 45, yOff: 135, r: 16, collected: false });
+            cursorX += 315;
+          } else if (token === "ball") {
+            list.push({ kind: "ball", x: cursorX, r: 19, rollSpeed: 95, passed: false, nearChecked: false });
+            cursorX += 295;
+          } else if (token === "belt") {
+            list.push({ kind: "belt", x: cursorX, yOff: 56, r: 15, collected: false });
+            cursorX += 210;
+          } else if (token === "emblem") {
+            list.push({ kind: "emblem", x: cursorX, yOff: 88, r: 16, collected: false });
+            cursorX += 220;
+          } else if (token === "shield") {
+            list.push({ kind: "shield", x: cursorX, yOff: 64, r: 16, collected: false });
+            cursorX += 230;
+          }
+        }
+        return list;
+      }
+
+      function initParkourStage(stageIdx) {
+        stopAllLoops();
+        lastMode = "parkour";
+        activeSession = "parkour";
+        var sIdx = Math.max(0, Math.min(PARKOUR_STAGES.length - 1, stageIdx));
+        var stageCfg = PARKOUR_STAGES[sIdx];
+        state.selectedLevel = LEVELS[sIdx].id;
+        saveState();
+
+        showArena("parkour", tr("mParkourTitle"));
+        updateStageButtonsUI(sIdx);
+        dom.pkStageOverlay.classList.add("hidden");
+
+        var canvas = dom.parkourCanvas;
+        resizeParkourCanvas();
+        if (canvas.width < 320 || canvas.height < 240) {
+          canvas.width = Math.max(320, canvas.width || 760);
+          canvas.height = Math.max(270, canvas.height || 340);
+        }
+
+        var groundY = canvas.height - 46;
+        pk = {
+          running: true,
+          stageIndex: sIdx,
+          stage: stageCfg,
+          groundY: groundY,
+          distance: 0,
+          score: 0,
+          emblems: 0,
+          shields: 3,
+          combo: 1,
+          tapeAmmo: 3,
+          saunaTimer: 0,
+          projectiles: [],
+          timeLeft: stageCfg.time,
+          lastTime: performance.now(),
+          popups: [],
+          entities: buildStageEntities(stageCfg),
+          hero: {
+            x: 84,
+            y: groundY - 44,
+            w: 36,
+            h: 44,
+            vy: 0,
+            grounded: true,
+            jumpsUsed: 0,
+            rollTimer: 0,
+            rollAngle: 0,
+            ropeTimer: 0,
+            invuln: 0
+          }
+        };
+
+        updateParkourHUD();
+
+        pkTimerHandle = setInterval(function () {
+          if (!pk || !pk.running) return;
+          pk.timeLeft--;
+          dom.pkTimer.textContent = Math.max(0, pk.timeLeft);
+          if (pk.timeLeft <= 0) {
+            finishParkourStage(false, true);
+          }
+        }, 1000);
+
+        pkRafHandle = requestAnimationFrame(parkourLoop);
+      }
+
+      function addPkPopup(text, color) {
+        if (!pk) return;
+        pk.popups.push({
+          text: text,
+          color: color || "#0F172A",
+          x: pk.hero.x + 24,
+          y: pk.hero.y - 16,
+          life: 1.05
+        });
+      }
+
+      function updateParkourHUD() {
+        if (!pk) return;
+        var sText = "";
+        for (var i = 0; i < pk.shields; i++) sText += "🛡️";
+        dom.pkShields.textContent = sText || "💔";
+        dom.pkStageBadge.textContent = "Stage " + (pk.stageIndex + 1) + " / 6";
+        dom.pkComboBadge.textContent = "Combo x" + pk.combo;
+        dom.pkTapeAmmo.textContent = pk.tapeAmmo;
+
+        if (pk.saunaTimer > 0) {
+          dom.pkSaunaBadge.classList.remove("hidden");
+          dom.pkSaunaSec.textContent = pk.saunaTimer.toFixed(1);
+        } else {
+          dom.pkSaunaBadge.classList.add("hidden");
+        }
+
+        dom.pkEmblems.textContent = pk.emblems;
+        dom.pkScore.textContent = pk.score;
+        dom.pkTimer.textContent = Math.max(0, pk.timeLeft);
+
+        var pct = Math.min(100, Math.max(0, Math.round((pk.distance / pk.stage.length) * 100)));
+        dom.pkProgressPct.textContent = pct + "% → ⛩️ Torii";
+        dom.pkProgressFill.style.width = pct + "%";
+        dom.pkProgressHero.style.left = pct + "%";
+      }
+
+      function triggerParkourJump() {
+        if (!pk || !pk.running) return;
+        var h = pk.hero;
+        if (h.ropeTimer > 0) {
+          h.ropeTimer = 0;
+          h.vy = -540;
+          h.jumpsUsed = 1;
+          pk.score += 20;
+          SoundFX.doubleJump();
+          addPkPopup(tr("pkPopRope"), "#0284C7");
+          return;
+        }
+        if (h.grounded) {
+          h.vy = -530;
+          h.grounded = false;
+          h.jumpsUsed = 1;
+          h.rollTimer = 0;
+          SoundFX.jump();
+        } else if (h.jumpsUsed < 2) {
+          h.vy = -480;
+          h.jumpsUsed = 2;
+          h.rollTimer = 0.28;
+          SoundFX.doubleJump();
+        }
+      }
+
+      function triggerParkourRoll() {
+        if (!pk || !pk.running) return;
+        var h = pk.hero;
+        h.rollTimer = 0.62;
+        if (!h.grounded) {
+          h.vy = Math.max(h.vy, 420);
+        }
+        SoundFX.click();
+      }
+
+      function triggerParkourThrowTape() {
+        if (!pk || !pk.running || pk.tapeAmmo <= 0) return;
+        pk.tapeAmmo -= 1;
+        var h = pk.hero;
+        pk.projectiles.push({
+          x: h.x + h.w + 4,
+          y: h.rollTimer > 0 ? pk.groundY - 14 : h.y + 18,
+          vx: pk.stage.speed + 430,
+          spin: 0,
+          active: true
+        });
+        SoundFX.doubleJump();
+        updateParkourHUD();
+      }
+
+      function finishParkourStage(cleared, timeOut) {
+        if (!pk) return;
+        pk.running = false;
+        stopAllLoops();
+
+        var timeBonus = cleared ? pk.timeLeft * 2 : 0;
+        var totalStagePts = pk.score + timeBonus;
+        var xpGain = cleared ? Math.max(60, Math.round(totalStagePts * 0.6)) : Math.max(20, Math.round(pk.score * 0.3));
+        state.xp += xpGain;
+        dom.arenaXpVal.textContent = state.xp;
+        if (cleared) {
+          var lvlId = LEVELS[pk.stageIndex].id;
+          var stars = pk.shields >= 3 ? 3 : pk.shields === 2 ? 2 : 1;
+          state.levelStars[lvlId] = Math.max(state.levelStars[lvlId] || 0, stars);
+        }
+        var acc = Math.min(100, Math.max(10, Math.round((pk.distance / pk.stage.length) * 100)));
+        state.lastResult = {
+          mode: tr("mParkourTitle") + " (Stage " + (pk.stageIndex + 1) + "/6)",
+          level: loc(PARKOUR_STAGES[pk.stageIndex].name),
+          scoreText: totalStagePts + " pt (+" + xpGain + " XP)",
+          accuracy: acc + "%",
+          passed: cleared
+        };
+        saveState();
+        notifySportPassXp({
+          type: "session_end",
+          xpDelta: xpGain,
+          mode: "parkour",
+          levelId: LEVELS[pk.stageIndex] ? LEVELS[pk.stageIndex].id : state.selectedLevel,
+          score: totalStagePts,
+          passed: cleared
+        });
+
+        dom.pkStageOverlay.classList.remove("hidden");
+        if (cleared) {
+          SoundFX.win();
+          dom.pkOverlayEmoji.textContent = "🐈‍⬛⛩️";
+          dom.pkOverlayBadge.className = "inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black mb-2";
+          dom.pkOverlayBadge.textContent = tr("pkStageClearBadge");
+          dom.pkOverlayTitle.textContent = pk.stageIndex >= 5 ? tr("pkAllClearTitle") : loc(PARKOUR_STAGES[pk.stageIndex].name);
+          dom.pkOverlayStats.textContent = "+" + xpGain + " XP • Score: " + totalStagePts + " pt";
+          dom.pkNextStageBtn.textContent = pk.stageIndex < 5 ? tr("pkNextStage") : tr("pkSummaryStage");
+        } else {
+          SoundFX.hit();
+          dom.pkOverlayEmoji.textContent = "🐾";
+          dom.pkOverlayBadge.className = "inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black mb-2";
+          dom.pkOverlayBadge.textContent = tr("pkStageFailBadge");
+          dom.pkOverlayTitle.textContent = timeOut ? tr("pkTimeUpTitle") : tr("pkStageFailTitle");
+          dom.pkOverlayStats.textContent = "+" + xpGain + " XP • " + acc + "%";
+          dom.pkNextStageBtn.textContent = tr("pkSummaryStage");
+        }
+      }
+
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function drawDojoWallDecor(ctx, W, gY, dist) {
+        var span = 520;
+        var off = -(dist * 0.32) % span;
+        for (var x = off; x < W + span; x += span) {
+          var baseX = x + 28;
+
+          // 1. Quadro di Jigoro Kano
+          ctx.save();
+          ctx.fillStyle = "#FEF9C3";
+          ctx.strokeStyle = "#78350F";
+          ctx.lineWidth = 3;
+          ctx.fillRect(baseX, 24, 72, 86);
+          ctx.strokeRect(baseX, 24, 72, 86);
+          ctx.fillStyle = "#E2E8F0";
+          ctx.fillRect(baseX + 10, 32, 52, 54);
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath();
+          ctx.arc(baseX + 36, 48, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.roundRect(baseX + 21, 59, 30, 22, 6);
+          ctx.fill();
+          ctx.fillStyle = "#451A03";
+          ctx.font = "900 9px Nunito, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("J. KANO", baseX + 36, 101);
+          ctx.restore();
+
+          // 2. Quadro / Pergamena JUDO (柔道)
+          var jx = baseX + 94;
+          ctx.save();
+          ctx.fillStyle = "#FFFBEB";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(jx, 28, 78, 74);
+          ctx.strokeRect(jx, 28, 78, 74);
+          ctx.fillStyle = "#0F172A";
+          ctx.font = "900 18px Nunito, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("柔道", jx + 39, 58);
+          ctx.fillStyle = "#0284C7";
+          ctx.font = "900 11px Nunito, sans-serif";
+          ctx.fillText("JUDO", jx + 39, 82);
+          ctx.restore();
+
+          // 3. Bandiera Giapponese (Hinomaru)
+          var fx = baseX + 194;
+          ctx.save();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 2;
+          ctx.fillRect(fx, 34, 68, 46);
+          ctx.strokeRect(fx, 34, 68, 46);
+          ctx.fillStyle = "#E11D48";
+          ctx.beginPath();
+          ctx.arc(fx + 34, 57, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // 4. Medaglie appese al muro
+          var mx = baseX + 290;
+          var medColors = ["#FACC15", "#CBD5E1", "#D97706"];
+          for (var m = 0; m < 3; m++) {
+            var mCenter = mx + m * 24;
+            var sway = Math.sin(dist * 0.015 + m) * 2.5;
+            ctx.save();
+            ctx.strokeStyle = "#0284C7";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(mCenter - 5, 24);
+            ctx.lineTo(mCenter + sway, 44);
+            ctx.moveTo(mCenter + 5, 24);
+            ctx.lineTo(mCenter + sway, 44);
+            ctx.stroke();
+
+            ctx.fillStyle = medColors[m];
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(mCenter + sway, 51, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 5. Coppe / Trofei su mensola
+          var tx = baseX + 382;
+          ctx.save();
+          ctx.fillStyle = "#78350F";
+          ctx.fillRect(tx - 6, 78, 92, 7);
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#92400E";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(tx + 8, 44, 22, 22, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(tx + 16, 66, 6, 8);
+          ctx.fillRect(tx + 12, 74, 14, 4);
+
+          ctx.fillStyle = "#E2E8F0";
+          ctx.strokeStyle = "#475569";
+          ctx.beginPath();
+          ctx.roundRect(tx + 44, 49, 20, 18, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillRect(tx + 51, 67, 6, 7);
+          ctx.fillRect(tx + 47, 74, 14, 4);
+          ctx.restore();
+        }
+      }
+
+      function drawCatInBlackHero(ctx, h, gY, now) {
+        ctx.save();
+        if (h.invuln > 0 && Math.floor(now / 70) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+
+        if (h.rollTimer > 0) {
+          // Capovolta Ukemi a palla compatta
+          var cx = h.x + h.w / 2;
+          var cy = gY - 15;
+          ctx.translate(cx, cy);
+          ctx.rotate(h.rollAngle);
+          ctx.fillStyle = "#F8FAFC";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Cintura nera attorno alla sfera
+          ctx.strokeStyle = "#09090B";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(14, 0);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        var x = h.x;
+        var y = h.y;
+        var runBob = h.grounded ? Math.sin(now / 65) * 2.5 : 0;
+
+        // Aura soffusa
+        ctx.shadowColor = "rgba(255, 255, 255, 0.9)";
+        ctx.shadowBlur = 10;
+
+        // Judogi bianco
+        ctx.fillStyle = "#F8FAFC";
+        ctx.strokeStyle = "#0F172A";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(x + 5, y + 18 + runBob, 26, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Petto nero a V
+        ctx.fillStyle = "#27272A";
+        ctx.beginPath();
+        ctx.moveTo(x + 13, y + 18 + runBob);
+        ctx.lineTo(x + 23, y + 18 + runBob);
+        ctx.lineTo(x + 18, y + 29 + runBob);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cintura Nera + coda svolazzante
+        ctx.fillStyle = "#09090B";
+        ctx.fillRect(x + 5, y + 30 + runBob, 26, 5);
+        var tailWave = Math.sin(now / 80) * 4;
+        ctx.beginPath();
+        ctx.moveTo(x + 8, y + 32 + runBob);
+        ctx.lineTo(x - 6, y + 29 + tailWave);
+        ctx.lineTo(x - 4, y + 35 + tailWave);
+        ctx.closePath();
+        ctx.fill();
+
+        // Zampette animate
+        var legSwing = h.grounded ? Math.sin(now / 65) * 5 : 4;
+        ctx.fillStyle = "#27272A";
+        ctx.fillRect(x + 9 + legSwing, y + 39, 7, 6);
+        ctx.fillRect(x + 20 - legSwing, y + 39, 7, 6);
+
+        // Fascia bianca sul pugno anteriore
+        ctx.fillStyle = "#27272A";
+        ctx.beginPath();
+        ctx.arc(x + 31, y + 26 + runBob, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x + 29, y + 24 + runBob, 4, 3);
+
+        // Testa nera Cat in Black + Orecchie
+        ctx.fillStyle = "#27272A";
+        ctx.strokeStyle = "#09090B";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + 7, y + 9 + runBob);
+        ctx.lineTo(x + 6, y - 2 + runBob);
+        ctx.lineTo(x + 15, y + 5 + runBob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + 29, y + 9 + runBob);
+        ctx.lineTo(x + 30, y - 2 + runBob);
+        ctx.lineTo(x + 21, y + 5 + runBob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(x + 18, y + 12 + runBob, 14, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Occhi azzurro ghiaccio
+        ctx.fillStyle = "#38BDF8";
+        ctx.beginPath();
+        ctx.ellipse(x + 14, y + 11 + runBob, 3.3, 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 24, y + 11 + runBob, 3.3, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Linguetta rosa
+        ctx.fillStyle = "#FB7185";
+        ctx.beginPath();
+        ctx.arc(x + 20, y + 17 + runBob, 2.4, 0, Math.PI);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function parkourLoop(now) {
+        if (!pk || !pk.running) return;
+        var dt = Math.min(0.05, (now - pk.lastTime) / 1000);
+        pk.lastTime = now;
+
+        var canvas = dom.parkourCanvas;
+        var ctx = canvas.getContext("2d");
+        var W = canvas.width;
+        var H = canvas.height;
+        var gY = pk.groundY;
+        var h = pk.hero;
+
+        if (h.invuln > 0) h.invuln = Math.max(0, h.invuln - dt);
+        if (pk.saunaTimer > 0) pk.saunaTimer = Math.max(0, pk.saunaTimer - dt);
+        if (h.rollTimer > 0) {
+          h.rollTimer = Math.max(0, h.rollTimer - dt);
+          h.rollAngle += dt * 16;
+        } else {
+          h.rollAngle = 0;
+        }
+
+        var stepX = pk.stage.speed * dt;
+        pk.distance += stepX;
+
+        if (h.ropeTimer > 0) {
+          h.ropeTimer -= dt;
+          h.vy = 0;
+        } else {
+          h.vy += 1420 * dt;
+          h.y += h.vy * dt;
+        }
+
+        var standingH = h.rollTimer > 0 ? 26 : 44;
+        if (h.y + standingH >= gY) {
+          h.y = gY - standingH;
+          h.vy = 0;
+          h.grounded = true;
+          h.jumpsUsed = 0;
+        } else {
+          h.grounded = false;
+        }
+
+        var skyGrad = ctx.createLinearGradient(0, 0, 0, gY);
+        skyGrad.addColorStop(0, pk.stage.skyTop);
+        skyGrad.addColorStop(1, pk.stage.skyBottom);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, gY);
+
+        drawDojoWallDecor(ctx, W, gY, pk.distance);
+
+        // Tatami Verde Smeraldo
+        ctx.fillStyle = "#10B981";
+        ctx.fillRect(0, gY, W, H - gY);
+        ctx.fillStyle = "#059669";
+        ctx.fillRect(0, gY, W, 6);
+        var matSpan = 90;
+        var matOff = -pk.distance % matSpan;
+        ctx.strokeStyle = "rgba(6, 78, 59, 0.32)";
+        for (var mx = matOff; mx < W + matSpan; mx += matSpan) {
+          ctx.beginPath();
+          ctx.moveTo(mx, gY);
+          ctx.lineTo(mx, H);
+          ctx.stroke();
+        }
+
+        // Portale Torii Finale
+        var toriiScreenX = pk.stage.length - pk.distance + h.x;
+        if (toriiScreenX < W + 140) {
+          ctx.save();
+          ctx.fillStyle = "#0F172A";
+          ctx.fillRect(toriiScreenX, gY - 125, 14, 125);
+          ctx.fillRect(toriiScreenX + 86, gY - 125, 14, 125);
+          ctx.fillStyle = "#0284C7";
+          ctx.fillRect(toriiScreenX - 16, gY - 134, 132, 14);
+          ctx.fillRect(toriiScreenX - 8, gY - 106, 116, 10);
+          ctx.fillStyle = "#FACC15";
+          ctx.font = "900 14px Nunito, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("⛩️ GOAL", toriiScreenX + 50, gY - 142);
+          ctx.restore();
+        }
+
+        if (pk.distance >= pk.stage.length) {
+          finishParkourStage(true, false);
+          return;
+        }
+
+        // Proiettili Nastro per Dita
+        for (var prIdx = pk.projectiles.length - 1; prIdx >= 0; prIdx--) {
+          var pr = pk.projectiles[prIdx];
+          pr.x += pr.vx * dt;
+          pr.spin += dt * 22;
+          if (pr.x > W + 80 || !pr.active) {
+            pk.projectiles.splice(prIdx, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.max(0, pr.x - 42), pr.y);
+          ctx.lineTo(pr.x, pr.y);
+          ctx.stroke();
+
+          ctx.translate(pr.x, pr.y);
+          ctx.rotate(pr.spin);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        var heroBox = {
+          x: h.x + 4,
+          y: h.rollTimer > 0 ? gY - 26 : h.y + 4,
+          w: h.w - 8,
+          h: h.rollTimer > 0 ? 24 : h.h - 6
+        };
+
+        for (var i = 0; i < pk.entities.length; i++) {
+          var ent = pk.entities[i];
+          if (ent.kind === "ball") {
+            ent.x -= ent.rollSpeed * dt;
+          } else if (ent.kind === "scale" && !ent.defeated) {
+            ent.x += ent.dir * ent.patrolSpeed * dt;
+            if (ent.x < ent.startX - ent.patrolRange) {
+              ent.x = ent.startX - ent.patrolRange;
+              ent.dir = 1;
+            } else if (ent.x > ent.startX + ent.patrolRange) {
+              ent.x = ent.startX + ent.patrolRange;
+              ent.dir = -1;
+            }
+          }
+
+          var sx = ent.x - pk.distance + h.x;
+          if (sx < -160 || sx > W + 160) continue;
+
+          if (ent.kind === "cone") {
+            ctx.fillStyle = "#F97316";
+            ctx.beginPath();
+            ctx.moveTo(sx + ent.w / 2, gY - ent.h);
+            ctx.lineTo(sx + ent.w, gY);
+            ctx.lineTo(sx, gY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#FACC15";
+            ctx.fillRect(sx + 6, gY - 16, ent.w - 12, 6);
+
+            var coneBox = { x: sx + 4, y: gY - ent.h + 4, w: ent.w - 8, h: ent.h - 4 };
+            if (rectsOverlap(heroBox, coneBox)) {
+              damageHero(tr("pkPopCone"));
+            } else if (!ent.passed && sx + ent.w < h.x) {
+              ent.passed = true;
+              pk.score += 10 * pk.combo;
+              if (!ent.nearChecked && Math.abs((gY - standingH) - (gY - ent.h)) < 16) {
+                ent.nearChecked = true;
+                pk.score += 15;
+                addPkPopup(tr("pkPopNearMiss", { pts: 15 }), "#0284C7");
+              }
+            }
+          } else if (ent.kind === "kettle") {
+            var ky = gY - ent.h;
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(sx + ent.w / 2, ky + 10, 9, Math.PI, 0);
+            ctx.stroke();
+
+            ctx.fillStyle = "#1E293B";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(sx + ent.w / 2, ky + 24, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#38BDF8";
+            ctx.font = "900 9px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("KG", sx + ent.w / 2, ky + 27);
+
+            var kBox = { x: sx + 4, y: ky + 6, w: ent.w - 8, h: ent.h - 6 };
+            if (rectsOverlap(heroBox, kBox)) {
+              damageHero(tr("pkPopKettle"));
+            } else if (!ent.passed && sx + ent.w < h.x) {
+              ent.passed = true;
+              pk.score += 15 * pk.combo;
+              if (!ent.nearChecked && Math.abs((gY - standingH) - ky) < 16) {
+                ent.nearChecked = true;
+                pk.score += 15;
+                addPkPopup(tr("pkPopNearMiss", { pts: 15 }), "#0284C7");
+              }
+            }
+          } else if (ent.kind === "scale" && !ent.defeated) {
+            var scY = gY - ent.h;
+            ctx.save();
+            ctx.fillStyle = "#1E293B";
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(sx, scY, ent.w, ent.h, 7);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#FEF08A";
+            ctx.fillRect(sx + 6, scY + 4, ent.w - 12, 10);
+            ctx.fillStyle = "#0F172A";
+            ctx.font = "900 8px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(ent.weightLabel, sx + ent.w / 2, scY + 12);
+
+            ctx.fillStyle = "#38BDF8";
+            ctx.beginPath();
+            ctx.arc(sx + 13, scY + 22, 3.2, 0, Math.PI * 2);
+            ctx.arc(sx + ent.w - 13, scY + 22, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            var hitByTape = false;
+            for (var pCheck = 0; pCheck < pk.projectiles.length; pCheck++) {
+              var prItem = pk.projectiles[pCheck];
+              if (prItem.active && prItem.x + 8 >= sx && prItem.x - 8 <= sx + ent.w && prItem.y + 8 >= scY && prItem.y - 8 <= gY) {
+                prItem.active = false;
+                hitByTape = true;
+                break;
+              }
+            }
+
+            if (hitByTape) {
+              ent.defeated = true;
+              var koPts = 35 * pk.combo;
+              pk.score += koPts;
+              pk.combo = Math.min(5, pk.combo + 1);
+              SoundFX.coin();
+              addPkPopup(tr("pkPopScaleKo", { pts: koPts }), "#059669");
+              continue;
+            }
+
+            var scBox = { x: sx + 2, y: scY + 2, w: ent.w - 4, h: ent.h - 2 };
+            if (rectsOverlap(heroBox, scBox)) {
+              var isStomp = h.vy > 40 && heroBox.y + heroBox.h <= scY + 18;
+              if (isStomp || pk.saunaTimer > 0) {
+                ent.defeated = true;
+                if (isStomp) h.vy = -440;
+                var smPts = (pk.saunaTimer > 0 ? 45 : 30) * pk.combo;
+                pk.score += smPts;
+                pk.combo = Math.min(5, pk.combo + 1);
+                SoundFX.doubleJump();
+                addPkPopup(
+                  pk.saunaTimer > 0 ? tr("pkPopScaleSmash", { pts: smPts }) : tr("pkPopScaleStomp", { pts: smPts }),
+                  "#059669"
+                );
+              } else {
+                damageHero(tr("pkPopScaleHit"));
+              }
+            } else if (!ent.passed && sx + ent.w < h.x) {
+              ent.passed = true;
+              pk.score += 15 * pk.combo;
+              if (!ent.nearChecked && Math.abs((gY - standingH) - scY) < 18) {
+                ent.nearChecked = true;
+                pk.score += 15;
+                addPkPopup(tr("pkPopNearMiss", { pts: 15 }), "#0284C7");
+              }
+            }
+          } else if (ent.kind === "tape" && !ent.collected) {
+            var ty = gY - ent.yOff;
+            ctx.fillStyle = "#FFFFFF";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(sx, ty, ent.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#E2E8F0";
+            ctx.beginPath();
+            ctx.arc(sx, ty, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r, y: ty - ent.r, w: ent.r * 2, h: ent.r * 2 })) {
+              ent.collected = true;
+              pk.tapeAmmo = Math.min(9, pk.tapeAmmo + 2);
+              pk.score += 20;
+              SoundFX.coin();
+              addPkPopup(tr("pkPopTapePick"), "#0284C7");
+            }
+          } else if (ent.kind === "sauna" && !ent.collected) {
+            var say = gY - ent.yOff;
+            ctx.fillStyle = "#38BDF8";
+            ctx.strokeStyle = "#0F172A";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(sx - 14, say - 14, 28, 28, 8);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = "900 13px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🧥", sx, say + 5);
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r, y: say - ent.r, w: ent.r * 2, h: ent.r * 2 })) {
+              ent.collected = true;
+              pk.saunaTimer = 7.5;
+              pk.score += 30;
+              SoundFX.win();
+              addPkPopup(tr("pkPopSauna"), "#0284C7");
+            }
+          } else if (ent.kind === "mat") {
+            ctx.fillStyle = "#0284C7";
+            ctx.beginPath();
+            ctx.roundRect(sx, gY - ent.h, ent.w, ent.h, 8);
+            ctx.fill();
+            ctx.fillStyle = "#38BDF8";
+            ctx.fillRect(sx + 6, gY - ent.h + 4, ent.w - 12, 5);
+
+            if (rectsOverlap(heroBox, { x: sx, y: gY - ent.h - 4, w: ent.w, h: ent.h + 4 }) && h.vy >= 0) {
+              h.vy = -660;
+              h.grounded = false;
+              h.jumpsUsed = 1;
+              pk.score += 15;
+              SoundFX.doubleJump();
+              addPkPopup(tr("pkPopMat"), "#0284C7");
+            }
+          } else if (ent.kind === "bar") {
+            var barTop = gY - ent.clearance - ent.h;
+            ctx.fillStyle = "#64748B";
+            ctx.fillRect(sx + 6, 0, 5, barTop);
+            ctx.fillRect(sx + ent.w - 11, 0, 5, barTop);
+            ctx.fillStyle = "#0F172A";
+            ctx.beginPath();
+            ctx.roundRect(sx, barTop, ent.w, ent.h, 8);
+            ctx.fill();
+            ctx.fillStyle = "#38BDF8";
+            ctx.font = "800 10px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("UKEMI", sx + ent.w / 2, barTop + 13);
+
+            if (rectsOverlap(heroBox, { x: sx + 4, y: barTop, w: ent.w - 8, h: ent.h })) {
+              damageHero(tr("pkPopBar"));
+            } else if (!ent.passed && sx + ent.w < h.x) {
+              ent.passed = true;
+              pk.score += 15 * pk.combo;
+            }
+          } else if (ent.kind === "rope") {
+            var swing = Math.sin(now / 260 + ent.x) * 14;
+            ctx.strokeStyle = "#B45309";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(sx, 0);
+            ctx.quadraticCurveTo(sx + swing * 0.5, ent.len * 0.5, sx + swing, ent.len);
+            ctx.stroke();
+            ctx.fillStyle = "#F59E0B";
+            ctx.beginPath();
+            ctx.arc(sx + swing, ent.len, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!ent.grabbed && rectsOverlap(heroBox, { x: sx - 16, y: 20, w: 32, h: ent.len })) {
+              ent.grabbed = true;
+              h.ropeTimer = 0.45;
+              h.y = Math.min(h.y, ent.len - 18);
+              h.jumpsUsed = 0;
+              SoundFX.coin();
+            }
+          } else if (ent.kind === "plat") {
+            var py = gY - ent.baseYOff + Math.sin(now / 350 + ent.phase) * ent.amp;
+            ctx.fillStyle = "#0F172A";
+            ctx.beginPath();
+            ctx.roundRect(sx, py, ent.w, ent.h, 8);
+            ctx.fill();
+            ctx.fillStyle = "#10B981";
+            ctx.fillRect(sx + 6, py + 3, ent.w - 12, 4);
+
+            if (h.vy >= 0 && heroBox.x + heroBox.w > sx && heroBox.x < sx + ent.w && heroBox.y + heroBox.h >= py && heroBox.y + heroBox.h <= py + 22) {
+              h.y = py - standingH;
+              h.vy = 0;
+              h.grounded = true;
+              h.jumpsUsed = 0;
+            }
+          } else if (ent.kind === "ball") {
+            ctx.save();
+            ctx.translate(sx, gY - ent.r);
+            ctx.rotate(-pk.distance / 22);
+            ctx.fillStyle = "#334155";
+            ctx.beginPath();
+            ctx.arc(0, 0, ent.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#38BDF8";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-ent.r + 4, 0);
+            ctx.lineTo(ent.r - 4, 0);
+            ctx.stroke();
+            ctx.restore();
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r + 4, y: gY - ent.r * 2 + 4, w: ent.r * 2 - 8, h: ent.r * 2 - 6 })) {
+              damageHero(tr("pkPopBall"));
+            }
+          } else if (ent.kind === "belt" && !ent.collected) {
+            var by = gY - ent.yOff;
+            ctx.fillStyle = "#09090B";
+            ctx.strokeStyle = "#FACC15";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(sx, by, ent.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = "900 12px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🥋", sx, by + 4);
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r, y: by - ent.r, w: ent.r * 2, h: ent.r * 2 })) {
+              ent.collected = true;
+              pk.score += 25 * pk.combo;
+              pk.combo = Math.min(5, pk.combo + 1);
+              SoundFX.coin();
+              addPkPopup(tr("pkPopBelt"), "#059669");
+            }
+          } else if (ent.kind === "emblem" && !ent.collected) {
+            var ey = gY - ent.yOff;
+            ctx.fillStyle = "#FACC15";
+            ctx.strokeStyle = "#B45309";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(sx, ey, ent.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#0F172A";
+            ctx.font = "900 13px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("柔", sx, ey + 5);
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r, y: ey - ent.r, w: ent.r * 2, h: ent.r * 2 })) {
+              ent.collected = true;
+              pk.emblems += 1;
+              pk.score += 40 * pk.combo;
+              pk.combo = Math.min(5, pk.combo + 1);
+              SoundFX.coin();
+              addPkPopup(tr("pkPopEmblem"), "#D97706");
+            }
+          } else if (ent.kind === "shield" && !ent.collected) {
+            var shy = gY - ent.yOff;
+            ctx.fillStyle = "#E0F2FE";
+            ctx.strokeStyle = "#0284C7";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(sx, shy, ent.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = "900 13px Nunito, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🛡️", sx, shy + 5);
+
+            if (rectsOverlap(heroBox, { x: sx - ent.r, y: shy - ent.r, w: ent.r * 2, h: ent.r * 2 })) {
+              ent.collected = true;
+              pk.shields = Math.min(4, pk.shields + 1);
+              SoundFX.coin();
+              addPkPopup(tr("pkPopShield"), "#0284C7");
+            }
+          }
+        }
+
+        drawCatInBlackHero(ctx, h, gY, now);
+        if (pk.saunaTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = "#0284C7";
+          ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(h.x + h.w / 2, h.y + h.h / 2, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (var p = pk.popups.length - 1; p >= 0; p--) {
+          var pop = pk.popups[p];
+          pop.y -= 36 * dt;
+          pop.life -= dt * 1.1;
+          if (pop.life <= 0) {
+            pk.popups.splice(p, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.fillStyle = pop.color;
+          ctx.font = "900 13px Nunito, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        updateParkourHUD();
+        pkRafHandle = requestAnimationFrame(parkourLoop);
+      }
+
+      function damageHero(msg) {
+        if (!pk || pk.hero.invuln > 0) return;
+        pk.shields -= 1;
+        pk.combo = 1;
+        pk.hero.invuln = 1.25;
+        SoundFX.hit();
+        addPkPopup(msg, "#D97706");
+        if (pk.shields <= 0) {
+          finishParkourStage(false, false);
+        }
+      }
+
+      // =====================================================================
+      // MODES 2, 3, 4: EXAM, IJF REFEREE, SPEED COMBO 60S
+      // =====================================================================
+      var qz = null;
+
+      function shuffleArray(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildQuizPool(mode) {
+        var pool = [];
+        if (mode === "exam") {
+          for (var i = 0; i < QUESTIONS.length; i++) {
+            if (QUESTIONS[i].level === state.selectedLevel) {
+              pool.push(QUESTIONS[i]);
+            }
+          }
+          if (pool.length < 10) {
+            var extra = shuffleArray(QUESTIONS);
+            for (var j = 0; j < extra.length && pool.length < 10; j++) {
+              if (pool.indexOf(extra[j]) === -1) pool.push(extra[j]);
+            }
+          }
+          return shuffleArray(pool).slice(0, 10);
+        } else if (mode === "referee") {
+          for (var r = 0; r < QUESTIONS.length; r++) {
+            if (QUESTIONS[r].type === "referee") pool.push(QUESTIONS[r]);
+          }
+          var allMix = shuffleArray(QUESTIONS);
+          for (var k = 0; k < allMix.length && pool.length < 10; k++) {
+            if (pool.indexOf(allMix[k]) === -1) pool.push(allMix[k]);
+          }
+          return shuffleArray(pool).slice(0, 10);
+        } else {
+          return shuffleArray(QUESTIONS);
+        }
+      }
+
+      function startQuizMode(mode) {
+        stopAllLoops();
+        lastMode = mode;
+        activeSession = mode;
+
+        var titleMap = {
+          exam: tr("mExamTitle"),
+          referee: tr("mRefTitle"),
+          speed: tr("mSpeedTitle")
+        };
+
+        showArena("quiz", titleMap[mode] || tr("mExamTitle"));
+
+        qz = {
+          mode: mode,
+          questions: buildQuizPool(mode),
+          index: 0,
+          score: 0,
+          correctCount: 0,
+          answeredCount: 0,
+          combo: 1,
+          timeLeft: mode === "speed" ? 60 : 20,
+          answered: false
+        };
+
+        renderQuizQuestion();
+
+        if (mode === "speed") {
+          qzTimerHandle = setInterval(function () {
+            if (!qz) return;
+            qz.timeLeft--;
+            dom.qzTimerVal.textContent = Math.max(0, qz.timeLeft);
+            if (qz.timeLeft <= 0) {
+              finishQuizSession();
+            }
+          }, 1000);
+        }
+      }
+
+      function renderQuizQuestion() {
+        if (!qz) return;
+        if (qz.mode !== "speed" && qzTimerHandle) {
+          clearInterval(qzTimerHandle);
+          qzTimerHandle = null;
+        }
+
+        if (qz.index >= qz.questions.length) {
+          if (qz.mode === "speed" && qz.timeLeft > 0) {
+            qz.questions = shuffleArray(QUESTIONS);
+            qz.index = 0;
+          } else {
+            finishQuizSession();
+            return;
+          }
+        }
+
+        var item = qz.questions[qz.index];
+        qz.answered = false;
+        if (qz.mode !== "speed") {
+          qz.timeLeft = 20;
+        }
+
+        dom.qzProgressBadge.textContent =
+          qz.mode === "speed" ? "#" + (qz.answeredCount + 1) : (qz.index + 1) + " / " + qz.questions.length;
+        dom.qzLevelTag.textContent = loc(getSelectedLevelObj().title);
+        dom.qzComboPill.textContent = "Combo x" + qz.combo;
+        dom.qzScoreVal.textContent = qz.score;
+        dom.qzTimerVal.textContent = qz.timeLeft;
+        dom.qzQuestionText.textContent = loc(item.q);
+
+        dom.qzFeedbackBox.classList.add("hidden");
+        dom.qzNextBtn.classList.add("hidden");
+        dom.qzNextBtn.textContent =
+          qz.mode !== "speed" && qz.index === qz.questions.length - 1 ? tr("qzFinish") : tr("qzNext");
+
+        dom.qzOptionsGrid.innerHTML = "";
+        var opts = loc(item.opts);
+        var letters = ["A", "B", "C", "D"];
+
+        for (var i = 0; i < opts.length; i++) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "btn-3d w-full text-left p-4 bg-slate-50 hover:bg-sky-50 border-slate-300 text-slate-900 font-extrabold text-sm sm:text-base flex items-center gap-3";
+          btn.innerHTML =
+            '<span class="w-8 h-8 rounded-xl bg-slate-900 text-amber-300 text-xs font-black flex items-center justify-center shrink-0">' +
+            letters[i] +
+            "</span>" +
+            '<span class="leading-snug">' +
+            escapeHtml(opts[i]) +
+            "</span>";
+          btn.onclick = (function (choiceIdx) {
+            return function () {
+              handleQuizChoice(choiceIdx);
+            };
+          })(i);
+          dom.qzOptionsGrid.appendChild(btn);
+        }
+
+        if (qz.mode !== "speed") {
+          qzTimerHandle = setInterval(function () {
+            if (!qz || qz.answered) return;
+            qz.timeLeft--;
+            dom.qzTimerVal.textContent = Math.max(0, qz.timeLeft);
+            if (qz.timeLeft <= 0) {
+              handleQuizChoice(-1);
+            }
+          }, 1000);
+        }
+      }
+
+      function handleQuizChoice(choiceIdx) {
+        if (!qz || qz.answered) return;
+        qz.answered = true;
+        qz.answeredCount++;
+        if (qz.mode !== "speed" && qzTimerHandle) {
+          clearInterval(qzTimerHandle);
+          qzTimerHandle = null;
+        }
+
+        var item = qz.questions[qz.index];
+        var buttons = dom.qzOptionsGrid.querySelectorAll("button");
+
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].disabled = true;
+          if (i === item.ans) {
+            buttons[i].className =
+              "btn-3d w-full text-left p-4 bg-emerald-100 border-emerald-600 text-emerald-950 font-black text-sm sm:text-base flex items-center gap-3";
+          } else if (i === choiceIdx) {
+            buttons[i].className =
+              "btn-3d w-full text-left p-4 bg-amber-100 border-amber-600 text-amber-950 font-extrabold text-sm sm:text-base flex items-center gap-3";
+          }
+        }
+
+        dom.qzFeedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-amber-50", "border-amber-300");
+
+        if (choiceIdx === item.ans) {
+          var pts = 20 * qz.combo;
+          qz.score += pts;
+          qz.correctCount++;
+          qz.combo = Math.min(5, qz.combo + 1);
+          state.xp += pts;
+          dom.arenaXpVal.textContent = state.xp;
+          saveState();
+          notifySportPassXp({
+            type: "xp_gain",
+            xpDelta: pts,
+            mode: qz.mode || "quiz",
+            levelId: state.selectedLevel,
+            score: qz.score
+          });
+          SoundFX.coin();
+          dom.qzFeedbackBox.classList.add("bg-emerald-50", "border-emerald-300");
+          dom.qzFeedbackTitle.className = "font-black text-base mb-1 text-emerald-900";
+          dom.qzFeedbackTitle.textContent = tr("qzCorrect", { xp: pts });
+        } else {
+          qz.combo = 1;
+          SoundFX.hit();
+          dom.qzFeedbackBox.classList.add("bg-amber-50", "border-amber-300");
+          dom.qzFeedbackTitle.className = "font-black text-base mb-1 text-amber-950";
+          dom.qzFeedbackTitle.textContent = choiceIdx === -1 ? tr("qzTimeout") : tr("qzWrong");
+        }
+
+        dom.qzFeedbackDesc.textContent = loc(item.exp);
+        dom.qzComboPill.textContent = "Combo x" + qz.combo;
+        dom.qzScoreVal.textContent = qz.score;
+        dom.qzNextBtn.classList.remove("hidden");
+      }
+
+      function finishQuizSession() {
+        stopAllLoops();
+        if (!qz) return;
+
+        var totalQ = Math.max(1, qz.answeredCount);
+        var acc = Math.round((qz.correctCount / totalQ) * 100);
+        var passed = acc >= 60;
+
+        if (passed && qz.mode === "exam") {
+          var stars = acc >= 90 ? 3 : acc >= 75 ? 2 : 1;
+          state.levelStars[state.selectedLevel] = Math.max(state.levelStars[state.selectedLevel] || 0, stars);
+        }
+
+        var modeNames = {
+          exam: tr("mExamTitle"),
+          referee: tr("mRefTitle"),
+          speed: tr("mSpeedTitle")
+        };
+
+        state.lastResult = {
+          mode: modeNames[qz.mode] || tr("mExamTitle"),
+          level: loc(getSelectedLevelObj().title),
+          scoreText: qz.score + " pt (" + qz.correctCount + "/" + totalQ + ")",
+          accuracy: acc + "%",
+          passed: passed
+        };
+        saveState();
+        notifySportPassXp({
+          type: "session_end",
+          xpDelta: 0,
+          mode: qz.mode || "quiz",
+          levelId: state.selectedLevel,
+          score: qz.score,
+          passed: passed
+        });
+        openSummaryView();
+      }
+
+      // =====================================================================
+      // SUMMARY & WHATSAPP SHARE
+      // =====================================================================
+      function buildWhatsAppText() {
+        var athlete = (state.athleteName || "").trim() || (state.lang === "it" ? "Atleta Dojo" : "Dojo Athlete");
+        var dojo = (state.dojoName || "APD Olimpic Torre del Greco").trim();
+        var rankName = loc(getRankInfo(state.xp || 0).current);
+        var res = state.lastResult || {
+          mode: tr("mParkourTitle"),
+          level: loc(getSelectedLevelObj().title),
+          scoreText: (state.xp || 0) + " XP",
+          accuracy: "100%",
+          passed: true
+        };
+
+        return [
+          tr("waHeader"),
+          tr("waDojo") + ": " + dojo,
+          tr("waAthlete") + ": " + athlete,
+          tr("waMode") + ": " + res.mode,
+          tr("waLevel") + ": " + res.level,
+          tr("waResult") + ": " + res.scoreText + " (" + res.accuracy + ")",
+          tr("waRank") + ": " + rankName + " (" + (state.xp || 0) + " XP)"
+        ].join("\n");
+      }
+
+      function openSummaryView() {
+        stopAllLoops();
+        activeSession = "summary";
+        showArena("summary", "Riepilogo & Coach");
+
+        var res = state.lastResult || {
+          mode: tr("mParkourTitle"),
+          level: loc(getSelectedLevelObj().title),
+          scoreText: (state.xp || 0) + " XP",
+          accuracy: "100%",
+          passed: true
+        };
+
+        dom.sumEmoji.textContent = res.passed ? "🐈‍⬛🏆" : "🐈‍⬛🥋";
+        dom.sumHeadline.textContent = res.passed ? tr("sumPassHead") : tr("sumStudyHead");
+        dom.sumSubtext.textContent = tr("sumSub", { dojo: state.dojoName || "APD Olimpic Torre del Greco" });
+        dom.sumScoreLbl.textContent = tr("sumScoreLbl");
+        dom.sumScoreVal.textContent = res.scoreText;
+        dom.sumAccLbl.textContent = tr("sumAccLbl");
+        dom.sumAccVal.textContent = res.accuracy;
+        dom.sumLevelLbl.textContent = tr("sumLevelLbl");
+        dom.sumLevelVal.textContent = res.level;
+        dom.sumWaLabel.textContent = tr("sumWaLabel");
+        dom.btnCopyWa.textContent = tr("btnCopyWa");
+        dom.btnPlayAgain.textContent = tr("btnPlayAgain");
+        dom.btnSummaryBack.textContent = tr("btnSummaryBack");
+        dom.waMessageBox.value = buildWhatsAppText();
+      }
+
+      function copyWhatsAppSummary() {
+        var text = dom.waMessageBox.value;
+        var tmp = document.createElement("textarea");
+        tmp.value = text;
+        tmp.style.position = "fixed";
+        tmp.style.left = "-9999px";
+        document.body.appendChild(tmp);
+        tmp.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(tmp);
+
+        if (ok) {
+          dom.btnCopyWa.textContent = tr("copiedWa");
+          SoundFX.coin();
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            dom.btnCopyWa.textContent = tr("copiedWa");
+            SoundFX.coin();
+          }).catch(function () {});
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Keyboard Controls for Parkour
+      document.addEventListener("keydown", function (e) {
+        if (activeSession !== "parkour" || !pk || !pk.running) return;
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+          e.preventDefault();
+          triggerParkourJump();
+        } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+          e.preventDefault();
+          triggerParkourRoll();
+        } else if (e.code === "KeyF" || e.code === "KeyX") {
+          e.preventDefault();
+          triggerParkourThrowTape();
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (activeSession === "parkour" && pk && dom.parkourCanvas) {
+          resizeParkourCanvas();
+        }
+      });
+
+      window.addEventListener("orientationchange", function () {
+        if (activeSession === "parkour" && pk && dom.parkourCanvas) {
+          setTimeout(resizeParkourCanvas, 120);
+        }
+      });
+
+      window.addEventListener("message", function (event) {
+        var d = event && event.data;
+        if (d && typeof d === "object" && d.source === "sportpass-host" && d.type === "shutdown") {
+          shutdownGame();
+        }
+      });
+
+      window.addEventListener("pagehide", shutdownGame);
+      window.addEventListener("beforeunload", shutdownGame);
+
+      // Public API bound to window.DojoApp
+      window.DojoApp = {
+        setLang: function (lang) {
+          state.lang = lang === "en" ? "en" : "it";
+          saveState();
+          renderHomeUI();
+          if (activeSession === "quiz" && qz) {
+            renderQuizQuestion();
+          } else if (activeSession === "summary") {
+            openSummaryView();
+          } else if (activeSession === "parkour" && pk) {
+            dom.arenaModeTitle.textContent = tr("mParkourTitle");
+            updateParkourHUD();
+          }
+        },
+        selectLevel: function (lvlId) {
+          state.selectedLevel = lvlId;
+          saveState();
+          SoundFX.click();
+          renderLevelCards();
+        },
+        updateAthleteName: function (val) {
+          state.athleteName = val;
+          saveState();
+        },
+        startParkour: function () {
+          initParkourStage(getStageIndexFromSelectedLevel());
+        },
+        selectParkourStage: function (idx) {
+          initParkourStage(idx);
+        },
+        nextParkourStage: function () {
+          if (pk && pk.stageIndex < 5 && dom.pkOverlayBadge.textContent === tr("pkStageClearBadge")) {
+            initParkourStage(pk.stageIndex + 1);
+          } else {
+            openSummaryView();
+          }
+        },
+        retryParkourStage: function () {
+          var idx = pk ? pk.stageIndex : getStageIndexFromSelectedLevel();
+          initParkourStage(idx);
+        },
+        parkourJump: function () {
+          triggerParkourJump();
+        },
+        parkourRoll: function () {
+          triggerParkourRoll();
+        },
+        parkourThrowTape: function () {
+          triggerParkourThrowTape();
+        },
+        startQuiz: function (mode) {
+          startQuizMode(mode);
+        },
+        nextQuizQuestion: function () {
+          if (!qz) return;
+          qz.index++;
+          renderQuizQuestion();
+        },
+        openSummaryOnly: function () {
+          openSummaryView();
+        },
+        copyWhatsAppSummary: function () {
+          copyWhatsAppSummary();
+        },
+        replayLastMode: function () {
+          if (lastMode === "parkour") {
+            initParkourStage(pk ? pk.stageIndex : getStageIndexFromSelectedLevel());
+          } else {
+            startQuizMode(lastMode);
+          }
+        },
+        backToHome: function () {
+          backToHome();
+        },
+        shutdown: function () {
+          shutdownGame();
+        },
+        openSettings: function () {
+          dom.setTitle.textContent = tr("setTitle");
+          dom.setDojoLbl.textContent = tr("setDojoLbl");
+          dom.setResetBtn.textContent = tr("setResetBtn");
+          dom.setSaveBtn.textContent = tr("setSaveBtn");
+          dom.dojoNameInput.value = state.dojoName || "APD Olimpic Torre del Greco";
+          dom.settingsModal.classList.remove("hidden");
+        },
+        closeSettings: function () {
+          dom.settingsModal.classList.add("hidden");
+        },
+        saveSettings: function () {
+          var name = dom.dojoNameInput.value.trim();
+          if (name) state.dojoName = name;
+          saveState();
+          renderHomeUI();
+          dom.settingsModal.classList.add("hidden");
+        },
+        resetAllProgress: function () {
+          var keepLang = state.lang;
+          var keepDojo = state.dojoName;
+          state = cloneObj(defaultState);
+          state.lang = keepLang;
+          state.dojoName = keepDojo;
+          saveState();
+          renderHomeUI();
+          dom.settingsModal.classList.add("hidden");
+        }
+      };
+
+      // Boot iniziale
+      try {
+        if (window.parent && window.parent !== window) {
+          document.body.classList.add("embedded-sportpass");
+        }
+      } catch (e) {}
+      updateStreakIfNeeded();
+      renderHomeUI();
+    })();
+  </script>
+</body>
+</html>
